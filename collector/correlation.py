@@ -57,17 +57,29 @@ def calculer_score(alertes, scenario):
         valeurs.append((v, a))
     valeurs.sort(key=lambda x: -x[0])
     total = 0.0
+    # Une même détection sur plusieurs adresses (ex. 6 partages SMB parcourus) donne une seule
+    # ligne d'explication, avec la somme de ses points : l'interface reste lisible.
+    lignes = {}
     for rang, (v, a) in enumerate(valeurs):
         pts = v / (2 ** rang)
-        if pts < 0.5:
-            continue
+        cle = a["signature_id"] or a["signature"]
+        if pts < 0.5 and cle not in lignes:
+            continue                     # négligeable, et pas de ligne à laquelle l'ajouter
         total += pts
-        nom = a["titre"] or a["signature"]
+        if cle in lignes:
+            lignes[cle]["points"] += pts
+            lignes[cle]["alertes"] += 1
+            continue
+        lignes[cle] = {"rang": rang, "a": a, "points": pts, "alertes": 1}
+    for ligne in lignes.values():
+        a, nom = ligne["a"], ligne["a"]["titre"] or ligne["a"]["signature"]
         raison = (f"Alerte principale : {nom} (gravité {LIBELLES_GRAVITE[a['gravite']]})"
-                  if rang == 0 else f"Alerte supplémentaire : {nom}")
-        if a["compteur"] > 1:
+                  if ligne["rang"] == 0 else f"Alerte supplémentaire : {nom}")
+        if ligne["alertes"] > 1:
+            raison += f" ({ligne['alertes']} appareils ou adresses)"
+        elif a["compteur"] > 1:
             raison += f", vue {a['compteur']} fois"
-        detail.append({"raison": raison, "points": round(pts)})
+        detail.append({"raison": raison, "points": round(ligne["points"])})
 
     # 2. Plusieurs étapes du même scénario : l'attaque progresse.
     attendues = catalogue.SCENARIOS[scenario]["etapes"] if scenario in catalogue.SCENARIOS else []
@@ -88,6 +100,10 @@ def calculer_score(alertes, scenario):
                        "points": BONUS_CORROBORATION})
 
     score = min(100, round(total))
+    if total > 100:
+        # La somme des lignes doit toujours égaler le score affiché.
+        detail.append({"raison": "Score plafonné à 100",
+                       "points": 100 - sum(d["points"] for d in detail)})
     # 4. Un fichier appât touché est un signal presque sans faux positif.
     if any(a["signature_id"] in SIDS_APPATS for a in alertes) and score < PLANCHER_APPAT:
         detail.append({"raison": "Fichier appât touché : score porté au minimum de "
