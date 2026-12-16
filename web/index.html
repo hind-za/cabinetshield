@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CabinetShield, alertes réseau</title>
+  <link rel="stylesheet" href="/ui/style.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+  <a class="saut" href="#liste">Aller à la liste des alertes</a>
+
+  <!-- Écran de connexion : le jeton est demandé une seule fois par onglet -->
+  <main id="connexion" class="connexion" hidden>
+    <form id="form-connexion" class="connexion-carte" autocomplete="off">
+      <h1>CabinetShield</h1>
+      <p class="connexion-texte">Entrez le jeton d'accès de l'appareil pour voir les alertes.</p>
+      <label for="jeton">Jeton d'accès</label>
+      <input id="jeton" name="jeton" type="password" required autocomplete="off" spellcheck="false">
+      <p id="erreur-connexion" class="erreur" role="alert" hidden></p>
+      <button type="submit" class="bouton bouton-principal">Se connecter</button>
+    </form>
+  </main>
+
+  <div id="appli" hidden>
+    <header class="entete">
+      <div class="entete-marque">CabinetShield</div>
+      <div id="capteur" class="capteur" role="status"></div>
+      <button id="deconnexion" class="bouton bouton-discret" type="button">Se déconnecter</button>
+    </header>
+
+    <main class="page">
+      <section class="resume" aria-labelledby="titre-resume">
+        <h1 id="titre-resume" class="phrase"></h1>
+        <p id="sous-phrase" class="sous-phrase"></p>
+        <ul id="repartition" class="repartition" aria-label="Répartition par gravité"></ul>
+      </section>
+
+      <section class="alertes" aria-labelledby="titre-liste">
+        <div class="barre-filtres">
+          <h2 id="titre-liste">Alertes</h2>
+          <div class="statuts" role="group" aria-label="Filtrer par statut" id="filtre-statut"></div>
+          <label class="filtre-gravite">
+            <span>Gravité</span>
+            <select id="filtre-gravite">
+              <option value="">Toutes</option>
+              <option value="eleve">Élevée</option>
+              <option value="moyen">Moyenne</option>
+              <option value="faible">Faible</option>
+              <option value="informatif">Information</option>
+            </select>
+          </label>
+        </div>
+
+        <ol id="liste" class="liste" aria-live="polite"></ol>
+        <p id="vide" class="vide" hidden></p>
+        <p id="erreur-liste" class="erreur" role="alert" hidden></p>
+
+        <nav class="pagination" aria-label="Pagination">
+          <button id="precedent" class="bouton" type="button">Page précédente</button>
+          <span id="position"></span>
+          <button id="suivant" class="bouton" type="button">Page suivante</button>
+        </nav>
+      </section>
+    </main>
+
+    <!-- Détail d'une alerte -->
+    <div id="voile" class="voile" hidden></div>
+    <aside id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-titre" hidden>
+      <button id="fermer-detail" class="bouton bouton-discret fermer" type="button">Fermer</button>
+      <div id="detail-gravite" class="etiquette"></div>
+      <h2 id="detail-titre" class="detail-titre"></h2>
+
+      <section>
+        <h3>Ce qui s'est passé</h3>
+        <p id="detail-explication"></p>
+      </section>
+      <section>
+        <h3>Ce que vous pouvez faire</h3>
+        <p id="detail-action"></p>
+      </section>
+
+      <section>
+        <h3 id="titre-statut">Suivi</h3>
+        <div id="detail-statuts" class="statuts statuts-detail" role="group" aria-labelledby="titre-statut"></div>
+        <p id="detail-retour" class="retour" role="status"></p>
+      </section>
+
+      <details class="technique">
+        <summary>Détails techniques</summary>
+        <dl id="detail-technique"></dl>
+      </details>
+    </aside>
+  </div>
+</body>
+</html>
