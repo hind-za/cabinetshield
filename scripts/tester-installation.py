@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Test de bout en bout d'une installation réelle (services systemd en marche).
+
+    sudo python3 scripts/tester-installation.py
+
+Sans danger : les attaques sont des paquets fabriqués, rejoués sur l'interface de capture
+(dummy0), et l'agent est testé en ajoutant une ligne à un fichier appât fictif.
+Mesure pour chaque cas : détecté ou non, et en combien de secondes. Sert aussi de base au
+banc d'essai (docs/banc-essai.md).
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "tests"))
+
+API = "http://127.0.0.1:5000"
+INTERFACE = "dummy0"
+APPAT = "/srv/cabinet/dossiers/!000_Comptabilite_patients_2026.xlsx"
+DELAI_MAX = 20          # secondes d'attente par cas
+
+
+def api(chemin, jeton):
+    req = urllib.request.Request(API + chemin, headers={"Authorization": f"Bearer {jeton}"})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.load(r)
+
+
+def sids_vus(jeton, depuis):
+    """{sid: première date} des alertes vues depuis « depuis » (date UTC ISO)."""
+    vus, page = {}, 1
+    while True:
+        j = api(f"/api/alerts?page_size=100&page={page}&depuis={depuis}", jeton)
+        for a in j["alertes"]:
+            vus.setdefault(a.get("signature_id"), a["derniere_vue"])
+        if page * 100 >= j["total"]:
+            return vus
+        page += 1
+
+
+def attendre(jeton, depuis, attendus, t0):
+    """Secondes jusqu'à ce que tous les sid attendus soient vus (None si délai dépassé)."""
+    while time.monotonic() - t0 < DELAI_MAX:
+        if attendus <= set(sids_vus(jeton, depuis)):
+            return time.monotonic() - t0
+        time.sleep(0.5)
+    return None
+
+
+def maintenant():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 1))
+
+
+def main():
+    if os.geteuid() != 0:
+        sys.exit("À lancer avec sudo (lecture du jeton, rejeu sur dummy0, fichier appât).")
+    for outil in ("tcpreplay", "cabinetshield-outils"):
+        if not shutil.which(outil):
+            sys.exit(f"{outil} introuvable : installation incomplète ?")
+    jeton = Path("/etc/cabinetshield/jeton").read_text().strip()
+    resultats = []
+
+    # 1. Agent endpoint : un fichier appât est modifié
+    depuis, t0 = maintenant(), time.monotonic()
+    with open(APPAT, "a") as f:
+        f.write("ligne ajoutée par tester-installation.py\n")
+    d = attendre(jeton, depuis, {9000001}, t0)
+    resultats.append(("Agent : fichier appât modifié", {9000001}, d, set()))
+
+    # 2. Réseau : chaque scénario rejoué sur dummy0, l'un après l'autre
+    import pcaps                                   # noqa: E402 (scapy, chargé seulement ici)
+    dossier = Path(tempfile.mkdtemp(prefix="cs-test-"))
+    attendus_par_cas = pcaps.ecrire(dossier)
+    for nom, attendus in attendus_par_cas.items():
+        depuis, t0 = maintenant(), time.monotonic()
+        subprocess.run(["tcpreplay", "-q", "-i", INTERFACE, "--topspeed", str(dossier / f"{nom}.pcap")],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if attendus:
+            d = attendre(jeton, depuis, attendus, t0)
+        else:
+            time.sleep(5)                          # trafic normal : rien ne doit apparaître
+            d = 0.0
+        vus = set(sids_vus(jeton, depuis))
+        resultats.append((f"Réseau : {nom}", attendus, d, vus - attendus))
+        time.sleep(1)                              # un cas ne pollue pas le suivant
+    shutil.rmtree(dossier, ignore_errors=True)
+
+    # 3. Bilan
+    print(f"\n{'Cas':42s} {'Détecté':9s} {'Délai':>7s}  Remarque")
+    ok = 0
+    for nom, attendus, d, autres in resultats:
+        detecte = d is not None
+        ok += detecte and not (not attendus and autres)
+        etat = ("oui" if detecte else "NON") if attendus else ("rien" if not autres else "FAUX +")
+        delai = f"{d:5.1f} s" if (d is not None and attendus) else "    -  "
+        remarque = f"autres alertes : {sorted(autres)}" if autres else ""
+        print(f"{nom:42s} {etat:9s} {delai:>7s}  {remarque}")
+    print(f"\n{ok}/{len(resultats)} cas conformes.")
+
+    print("\nIncidents ouverts les plus graves :")
+    for i in api("/api/incidents?ouverts=1&tri=score&page_size=5", jeton)["incidents"]:
+        print(f"  score {i['score']:3d} ({i['gravite']:10s}) {i['titre']}  [{i['nb_alertes']} alerte(s)]")
+    v = api("/api/journal/verification", jeton)
+    print(f"\nJournal d'audit : {'INTÈGRE' if v['integre'] else 'ALTÉRÉ : ' + str(v['raison'])}"
+          f" ({v['lignes']} lignes, mode {v['mode']}, {v['ancres_verifiees']} ancre(s) vérifiée(s))")
+    capteurs = api("/api/sensors/status", jeton)["capteurs"]
+    print("Capteurs : " + ", ".join(f"{c['nom']} = {c['etat']}" for c in capteurs))
+    sys.exit(0 if ok == len(resultats) and v["integre"] else 1)
+
+
+if __name__ == "__main__":
+    main()
