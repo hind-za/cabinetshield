@@ -162,6 +162,24 @@ class TestScore(BaseCorrelation):
         self.assertTrue(detail[0]["raison"].startswith("Alerte principale"))
         self.assertAlmostEqual(sum(d["points"] for d in detail), i["score"], delta=2)
 
+    def test_detail_regroupe_et_somme_egale_au_score(self):
+        """6 partages parcourus = une ligne ; au-delà de 100, une ligne de plafond."""
+        def ligne(sid, gravite, tactique, source="reseau", compteur=1):
+            return {"gravite": gravite, "confiance": "elevee", "compteur": compteur,
+                    "tactique": tactique, "source": source, "signature_id": sid,
+                    "titre": f"t{sid}", "signature": f"s{sid}"}
+        alertes = ([ligne(9000005, "eleve", "impact", "endpoint", 45),
+                    ligne(9000006, "eleve", "impact", "endpoint", 46)]
+                   + [ligne(1000011, "eleve", "decouverte") for _ in range(6)]
+                   + [ligne(1000012, "moyen", "mouvement_lateral")])
+        score, detail, _ = calculer_score(alertes, "ransomware")
+        self.assertEqual(score, 100)
+        self.assertEqual(sum(d["points"] for d in detail), 100)
+        self.assertEqual(detail[-1]["raison"], "Score plafonné à 100")
+        smb = [d for d in detail if "t1000011" in d["raison"]]
+        self.assertEqual(len(smb), 1)
+        self.assertIn("(6 appareils ou adresses)", smb[0]["raison"])
+
     def test_echelle_de_gravite(self):
         self.assertEqual([gravite_du_score(s) for s in (0, 15, 40, 70, 100)],
                          ["informatif", "faible", "moyen", "eleve", "eleve"])

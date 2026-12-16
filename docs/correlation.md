@@ -27,6 +27,10 @@ les **72 dernières heures** ; sinon un nouvel incident est créé (et journalis
 | Corroboration | +15 si le réseau ET l'appareil voient l'attaque |
 | Fichier appât | score porté à 85 au minimum (signal quasi sans faux positif) |
 
+Dans le détail, une même détection vue sur plusieurs adresses (ex. 6 partages SMB parcourus)
+forme une seule ligne. Au-delà de 100, une ligne « Score plafonné à 100 » (points négatifs)
+garantit que **la somme affichée égale toujours le score**.
+
 Gravité de l'incident : ≥ 70 élevé, ≥ 40 moyen, ≥ 15 faible, sinon informatif.
 Chaque contribution est enregistrée dans `score_detail` et affichée par l'interface : le score
 n'est jamais une boîte noire.
@@ -45,7 +49,7 @@ Le corrélateur ne relit que les alertes modifiées depuis son dernier passage (
 traiter deux fois). Il tourne dans la boucle du collecteur, dans la même transaction.
 
 ## Tests
-`tests/test_correlation.py` (16 tests) : regroupement, appareils distincts, informatif seul,
+`tests/test_correlation.py` (17 tests) : regroupement, appareils distincts, informatif seul,
 catégorie d'une règle externe, idempotence, répétition, réouverture, fenêtre de 72 h,
 journalisation, plancher appât, corroboration via les alias, rendements décroissants,
 détail du score cohérent avec le total.

@@ -75,6 +75,10 @@ L'incident, plus `scenario_description`, `score_detail` (pourquoi ce score), `et
      "etapes": [{"tactique": "acces_initial", "libelle": "Accès initial", "observee": true}, "..."],
      "alertes": ["..."]}
 
+Règles du `score_detail` : une ligne par détection (une même détection sur plusieurs adresses
+est regroupée : « … (6 appareils ou adresses) ») ; **la somme des `points` égale toujours
+`score`** ; au-delà de 100, une dernière ligne « Score plafonné à 100 » a des points négatifs.
+
 ### PATCH /api/incidents/{id}/statut
 Corps `{"statut": "traitee"}`. S'applique aussi aux alertes de l'incident (une transaction),
 inscrit dans le journal. Réponse : l'incident complet. Erreurs : 400, 404.
@@ -111,14 +115,29 @@ Intégrité du journal d'audit (badge « journal intègre » dans l'interface).
 Paramètres `page`, `page_size`. Entrées : `id, horodatage, acteur, action, alerte_id, detail,
 empreinte`, des plus récentes aux plus anciennes.
 
-## 7. Règles d'affichage proposées (à décider par B)
+## 7. Base de démonstration v2
+    python3 scripts/creer-base-demo.py --db /tmp/demo.db
+    CS_TOKEN=jeton-de-demonstration-uniquement-0123456789 CS_ANCRES=/tmp/demo.db.ancres \
+        python3 -m api --db /tmp/demo.db
+
+Un cabinet fictif et quatre histoires, produites par le vrai code (collecteur, agent,
+corrélation, API) : repérage par un appareil inconnu (traité, il y a 2 jours), prise de
+contrôle SSH du poste d'accueil (réseau + agent, score 100), rançongiciel sur le secrétariat
+(score 100, en cours), fuite d'images DICOM par l'échographe (score 58). S'y ajoutent des alertes
+de remplissage pour la pagination, les cas pièges de la S4 (XSS, texte très long, champs
+absents), un capteur en erreur (auditd absent) et un journal chaîné avec ses ancres.
+
+À adapter dans l'interface v1 (constaté sur cette base) : pour une alerte endpoint, afficher
+`titre`, `appareil`, `objet` et `details` au lieu de « Source / Destination inconnue ».
+
+## 8. Règles d'affichage proposées (à décider par B)
 - Titre d'une alerte : `titre` s'il existe, sinon `signature` (toujours par `textContent`).
 - `objet` et `details` peuvent contenir des chemins : textContent uniquement. Les fichiers patients
   apparaissent masqués (`dossiers/[d-1a2b3c4d]/[f-9f8e7d6c].txt`) : afficher tel quel et expliquer
   que le prestataire retrouve le fichier avec `cabinetshield-outils retrouver f-9f8e7d6c`.
 - Score : couleur + mot (règle de la S4), jamais la couleur seule.
 
-## 8. Points à valider à deux
+## 9. Points à valider à deux
 1. L'état « erreur » d'un capteur limité à 5 minutes.
 2. Les textes du catalogue (premier jet de A, à relire par B).
 3. Durée de conservation par défaut : 180 jours (`CS_CONSERVATION_JOURS`), à justifier dans le dossier CNDP.
