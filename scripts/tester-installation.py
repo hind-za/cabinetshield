@@ -68,6 +68,16 @@ def main():
         if not shutil.which(outil):
             sys.exit(f"{outil} introuvable : installation incomplète ?")
     jeton = Path("/etc/cabinetshield/jeton").read_text().strip()
+    # Juste après une installation, les services redémarrent : attendre que l'API réponde.
+    for _ in range(60):
+        try:
+            urllib.request.urlopen(API + "/api/health", timeout=2).close()
+            break
+        except OSError:
+            time.sleep(0.5)
+    else:
+        sys.exit("L'API ne répond pas sur 127.0.0.1:5000 : systemctl status cabinetshield-api")
+    time.sleep(3)          # l'agent finit son contrôle initial des fichiers
     resultats = []
 
     # 1. Agent endpoint : un fichier appât est modifié
