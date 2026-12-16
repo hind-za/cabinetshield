@@ -32,7 +32,8 @@ Tout est sur `main` (pull request n° 1), sauf la base de démonstration (pull r
 | **Tests** | 131 tests automatiques, tous réussis sur la VM. | `tests/` |
 | **ATT&CK vérifié** | Chaque identifiant vérifié sur attack.mitre.org (version 20.1) ; un identifiant obsolète corrigé. | `docs/couverture.md` |
 
-\* **Petit lexique**
+**\* Petit lexique**
+
 - **Endpoint** : un ordinateur « au bout » du réseau (poste d'accueil, poste du secrétariat).
 - **Fichier appât** : un faux fichier au nom attirant (« Comptabilité patients ») que personne
   n'ouvre ; s'il est touché, c'est presque sûrement une attaque.
@@ -55,7 +56,7 @@ Tout est sur `main` (pull request n° 1), sauf la base de démonstration (pull r
    automatique dans deux commits. Si tu avais déjà fait `git pull` le 16/12, lance une fois
    (seulement si tu n'as pas de modifications en cours) :
 
-       git fetch && git reset --hard origin/main
+        git fetch && git reset --hard origin/main
 
 2. **Lire et valider le contrat** `docs/contrat-s5.md`. Il décrit toutes les nouvelles routes avec
    des exemples JSON. Si quelque chose ne te convient pas, on modifie le contrat ensemble avant
@@ -63,10 +64,10 @@ Tout est sur `main` (pull request n° 1), sauf la base de démonstration (pull r
 3. **Relire et approuver la pull request n° 2** (base de démonstration v2) :
    https://github.com/hind-za/cabinetshield/pull/2
 4. **Décider avec moi les 4 points** de la section 9 du contrat :
-   - un capteur reste « en erreur » 5 minutes après sa dernière erreur : d'accord ?
-   - relire les textes d'explication du catalogue (premier jet fait par moi) ;
-   - durée de conservation de 180 jours : à justifier dans le dossier CNDP ;
-   - les seuils de l'agent (20 fichiers en 60 s, entropie 7,2) : à confronter à ton banc d'essai.
+    - un capteur reste « en erreur » 5 minutes après sa dernière erreur : d'accord ?
+    - relire les textes d'explication du catalogue (premier jet fait par moi) ;
+    - durée de conservation de 180 jours : à justifier dans le dossier CNDP ;
+    - les seuils de l'agent (20 fichiers en 60 s, entropie 7,2) : à confronter à ton banc d'essai.
 
 ### Semaine 5
 
@@ -103,13 +104,17 @@ Tout est sur `main` (pull request n° 1), sauf la base de démonstration (pull r
 
 Sur la VM, dans le dossier du dépôt :
 
-    python3 scripts/creer-base-demo.py --db /tmp/demo.db
-    CS_TOKEN=jeton-de-demonstration-uniquement-0123456789 CS_ANCRES=/tmp/demo.db.ancres \
-        python3 -m api --db /tmp/demo.db
+```
+python3 scripts/creer-base-demo.py --db /tmp/demo.db
+CS_TOKEN=jeton-de-demonstration-uniquement-0123456789 CS_ANCRES=/tmp/demo.db.ancres \
+    python3 -m api --db /tmp/demo.db
+```
 
 Puis depuis Windows, un tunnel (l'API n'écoute que sur la VM, c'est voulu) :
 
-    ssh -p 2222 -L 5000:127.0.0.1:5000 cabinetshield@127.0.0.1
+```
+ssh -p 2222 -L 5000:127.0.0.1:5000 cabinetshield@127.0.0.1
+```
 
 et ouvre http://127.0.0.1:5000 avec le jeton ci-dessus.
 
@@ -121,7 +126,9 @@ l'appareil produira.
 
 Lancer tous les tests :
 
-    python3 -m unittest discover -s tests
+```
+python3 -m unittest discover -s tests
+```
 
 ## 5. Règles de travail (rappel)
 - Une branche par lot (`a/...` pour moi, `b/...` pour toi), fusion dans `main` par pull request
