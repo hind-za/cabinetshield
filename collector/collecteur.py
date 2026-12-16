@@ -14,6 +14,7 @@ import signal
 import sqlite3
 import threading
 
+from .correlation import Correlateur
 from .normaliser import ErreurEvenement, normaliser
 from .stockage import Base
 
@@ -26,6 +27,7 @@ class Collecteur:
     def __init__(self, chemin_eve, chemin_db, chemin_schema):
         self.chemin_eve = str(chemin_eve)
         self.base = Base(chemin_db, chemin_schema)
+        self.correlateur = Correlateur(self.base.conn)
         self._arret = threading.Event()
 
     # ------------------------------------------------------------------
@@ -132,6 +134,14 @@ class Collecteur:
                     log.info("cycle : %s", stats)
             except Exception:  # le collecteur ne doit jamais s'arrêter sur une erreur imprévue
                 log.exception("erreur pendant le cycle (on réessaie au prochain)")
+            try:
+                # Alertes réseau ET endpoint (l'agent écrit dans la même base)
+                stats = self.correlateur.cycle()
+                if stats["incidents_crees"]:
+                    log.info("corrélation : %s", stats)
+            except Exception:
+                self.base.conn.rollback()
+                log.exception("erreur pendant la corrélation (on réessaie au prochain cycle)")
             self._arret.wait(intervalle)
         self.base.fermer()
         log.info("collecteur arrêté proprement")

@@ -1,0 +1,10 @@
+[Unit]
+Description=CabinetShield - purge quotidienne selon la duree de conservation
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

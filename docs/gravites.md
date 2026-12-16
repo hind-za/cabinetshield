@@ -21,16 +21,19 @@ Une alerte est un **signal à vérifier**, jamais la preuve d'une compromission.
 - moyenne : catégorie connue seulement.
 - faible : ni l'un ni l'autre (explication générique).
 
-## Alertes de test
-| sid | Message | Gravité CabinetShield |
-|---|---|---|
-| 1000001 | Ping informatif | informatif |
-| 1000002 | Tentatives SSH répétées | moyen |
-| 1000003 | Connexion sortante suspecte | eleve |
+## Gravité de chaque détection
+Depuis la semaine 5, la gravité, la confiance et l'explication de chaque règle (réseau
+1000001-1000049, endpoint 9000001-9000099) sont dans **`commun/catalogue.py`**, source unique
+utilisée par le collecteur, l'agent et l'API. Le tableau complet est dans `docs/couverture.md`
+(généré). Le dictionnaire du point 1 ci-dessus est désormais ce catalogue.
+
+## Gravité d'un incident
+Calculée à partir de son score (0-100) : ≥ 70 élevé, ≥ 40 moyen, ≥ 15 faible, sinon
+informatif. Voir `docs/correlation.md`.
 
 ## Déduplication
-Clé : `signature_id|src_ip|dest_ip|dest_port` (le port source change à chaque
-connexion, il n'est pas dans la clé). Une répétition incrémente `compteur` et met
+Clé réseau : `signature_id|src_ip|dest_ip|dest_port` (le port source change à chaque
+connexion, il n'est pas dans la clé). Clé endpoint : `signature_id|appareil|objet`. Une répétition incrémente `compteur` et met
 à jour `derniere_vue`.
-Point à valider à deux : si l'alerte était « traitee » et revient, repasse-t-elle
-à « a_examiner » ? (proposition : oui, et on l'écrit dans admin_log).
+Une alerte « traitee » qui revient repasse à « a_examiner » (`alerte_reouverte` dans le
+journal) et ouvre un nouvel incident.

@@ -1,0 +1,9 @@
+[Unit]
+Description=CabinetShield - ancrage horaire du journal d'audit
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

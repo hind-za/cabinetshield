@@ -1,0 +1,42 @@
+[Unit]
+Description=CabinetShield - API REST et interface web (127.0.0.1:5000)
+Documentation=file:///opt/cabinetshield/docs/deploiement.md
+# Le collecteur crée ou migre la base avant que l'API ne la lise.
+After=network.target cabinetshield-collecteur.service
+Wants=cabinetshield-collecteur.service
+
+[Service]
+Type=simple
+User=cabinetshield
+Group=cabinetshield
+WorkingDirectory=/opt/cabinetshield
+EnvironmentFile=/etc/cabinetshield/environnement
+ExecStart=/usr/bin/python3 -m api --db ${CS_DB} --host 127.0.0.1 --port 5000 --token-file /etc/cabinetshield/jeton
+Restart=on-failure
+RestartSec=5
+MemoryMax=128M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cabinetshield
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
