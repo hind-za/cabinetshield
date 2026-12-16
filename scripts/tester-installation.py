@@ -82,6 +82,13 @@ def main():
     for outil in ("tcpreplay", "cabinetshield-outils"):
         if not shutil.which(outil):
             sys.exit(f"{outil} introuvable : installation incomplète ?")
+    # Deux tests en même temps verraient chacun les alertes de l'autre : on l'interdit.
+    import fcntl
+    verrou = open("/run/cabinetshield-test.lock", "w")
+    try:
+        fcntl.flock(verrou, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("Un autre test est déjà en cours (autre terminal ?) : attendre qu'il finisse.")
     jeton = Path("/etc/cabinetshield/jeton").read_text().strip()
     # Juste après une installation, les services redémarrent : attendre que l'API réponde.
     for _ in range(60):
