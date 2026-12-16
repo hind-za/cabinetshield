@@ -1,6 +1,7 @@
 """Tests de l'interface web servie par l'API (en-têtes, accès sans jeton, règles anti-XSS)."""
 import re
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
+os.environ["CS_CLE_JOURNAL"] = ""   # isolation : jamais la clé de la machine (mode sans_cle)
 
 from api.app import create_app  # noqa: E402
 from collector.collecteur import Collecteur  # noqa: E402

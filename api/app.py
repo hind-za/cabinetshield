@@ -38,7 +38,7 @@ GRAVITES = catalogue.GRAVITES
 STATUTS = ("a_examiner", "en_cours", "traitee")
 SOURCES = ("reseau", "endpoint")
 PAGE_SIZE_DEFAUT, PAGE_SIZE_MAX = 20, 100
-CHAMPS_LISTE = ("id", "signature", "titre", "gravite", "statut", "compteur", "source",
+CHAMPS_LISTE = ("id", "signature", "signature_id", "titre", "gravite", "statut", "compteur", "source",
                 "appareil", "src_ip", "dest_ip", "dest_port", "scenario", "mitre_id",
                 "incident_id", "premiere_vue", "derniere_vue")
 CHAMPS_INCIDENT = ("id", "titre", "scenario", "appareil", "statut", "score", "gravite",

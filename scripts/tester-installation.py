@@ -39,7 +39,10 @@ def sids_vus(jeton, depuis):
     while True:
         j = api(f"/api/alerts?page_size=100&page={page}&depuis={depuis}", jeton)
         for a in j["alertes"]:
-            vus.setdefault(a.get("signature_id"), a["derniere_vue"])
+            sid = a.get("signature_id")
+            if sid is None:                # API antérieure : le numéro n'est que dans le détail
+                sid = api(f"/api/alerts/{a['id']}", jeton).get("signature_id")
+            vus.setdefault(sid, a["derniere_vue"])
         if page * 100 >= j["total"]:
             return vus
         page += 1

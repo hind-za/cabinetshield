@@ -1,6 +1,7 @@
 """Tests de l'API. Lancement : python3 -m unittest discover -s tests -v"""
 import shutil
 import sqlite3
+import os
 import sys
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
+os.environ["CS_CLE_JOURNAL"] = ""   # isolation : jamais la clé de la machine (mode sans_cle)
 
 from api.app import create_app  # noqa: E402
 from collector.collecteur import Collecteur  # noqa: E402
@@ -80,7 +82,7 @@ class TestListe(BaseAPI):
         self.assertEqual((j["page"], j["page_size"], j["total"]), (1, 20, 3))
         self.assertEqual(len(j["alertes"]), 3)
         self.assertEqual(set(j["alertes"][0]),
-                         {"id", "signature", "titre", "gravite", "statut", "compteur", "source",
+                         {"id", "signature", "signature_id", "titre", "gravite", "statut", "compteur", "source",
                           "appareil", "src_ip", "dest_ip", "dest_port", "scenario", "mitre_id",
                           "incident_id", "premiere_vue", "derniere_vue"})
         vues = [a["derniere_vue"] for a in j["alertes"]]
