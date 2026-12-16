@@ -58,7 +58,22 @@ def attendre(jeton, depuis, attendus, t0):
 
 
 def maintenant():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 1))
+    """Début de la fenêtre d'un cas, à la seconde (comme les dates stockées). Pas de marge
+    en arrière : elle ferait compter la fin du cas précédent."""
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def regles_limitees():
+    """Règles avec « threshold: type limit » : une seule alerte par source et par période,
+    pour ne pas inonder l'interface pendant une attaque qui dure."""
+    regles = Path("/etc/suricata/rules/local.rules")
+    if not regles.exists():
+        regles = RACINE / "config" / "suricata" / "local.rules"
+    sids = set()
+    for ligne in regles.read_text().splitlines():
+        if "type limit" in ligne and "sid:" in ligne:
+            sids.add(int(ligne.split("sid:")[1].split(";")[0]))
+    return sids
 
 
 def main():
@@ -85,13 +100,21 @@ def main():
     with open(APPAT, "a") as f:
         f.write("ligne ajoutée par tester-installation.py\n")
     d = attendre(jeton, depuis, {9000001}, t0)
-    resultats.append(("Agent : fichier appât modifié", {9000001}, d, set()))
+    resultats.append(("Agent : fichier appât modifié", {9000001}, d, set(), ""))
 
     # 2. Réseau : chaque scénario rejoué sur dummy0, l'un après l'autre
     import pcaps                                   # noqa: E402 (scapy, chargé seulement ici)
     dossier = Path(tempfile.mkdtemp(prefix="cs-test-"))
     attendus_par_cas = pcaps.ecrire(dossier)
-    for nom, attendus in attendus_par_cas.items():
+    limitees = regles_limitees()
+    # Les limites durent une heure : un test relancé dans l'heure retrouve ces règles muettes.
+    il_y_a_1h = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))
+    deja_signalees = set(sids_vus(jeton, il_y_a_1h)) & limitees
+    for nom, attendus_bruts in attendus_par_cas.items():
+        # Une règle limitée déjà déclenchée plus tôt dans ce test par la même source reste
+        # silencieuse : c'est le comportement voulu, pas un oubli de détection.
+        retenues = attendus_bruts & limitees & deja_signalees
+        attendus = attendus_bruts - retenues
         depuis, t0 = maintenant(), time.monotonic()
         subprocess.run(["tcpreplay", "-q", "-i", INTERFACE, "--topspeed", str(dossier / f"{nom}.pcap")],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -101,19 +124,22 @@ def main():
             time.sleep(5)                          # trafic normal : rien ne doit apparaître
             d = 0.0
         vus = set(sids_vus(jeton, depuis))
-        resultats.append((f"Réseau : {nom}", attendus, d, vus - attendus))
-        time.sleep(1)                              # un cas ne pollue pas le suivant
+        deja_signalees |= vus
+        note = (f"{sorted(retenues)} déjà signalée(s) dans l'heure (limite anti-répétition)"
+                if retenues else "")
+        resultats.append((f"Réseau : {nom}", attendus_bruts, d, vus - attendus_bruts, note))
+        time.sleep(2)                              # un cas ne pollue pas le suivant
     shutil.rmtree(dossier, ignore_errors=True)
 
     # 3. Bilan
     print(f"\n{'Cas':42s} {'Détecté':9s} {'Délai':>7s}  Remarque")
     ok = 0
-    for nom, attendus, d, autres in resultats:
+    for nom, attendus, d, autres, note in resultats:
         detecte = d is not None
         ok += detecte and not (not attendus and autres)
         etat = ("oui" if detecte else "NON") if attendus else ("rien" if not autres else "FAUX +")
-        delai = f"{d:5.1f} s" if (d is not None and attendus) else "    -  "
-        remarque = f"autres alertes : {sorted(autres)}" if autres else ""
+        delai = f"{d:5.1f} s" if (d is not None and attendus and d > 0) else "    -  "
+        remarque = "; ".join(x for x in (note, f"autres alertes : {sorted(autres)}" if autres else "") if x)
         print(f"{nom:42s} {etat:9s} {delai:>7s}  {remarque}")
     print(f"\n{ok}/{len(resultats)} cas conformes.")
 
