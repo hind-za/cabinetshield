@@ -9,9 +9,21 @@ Sécurité :
 import hmac
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
+
+DOSSIER_WEB = Path(__file__).resolve().parent.parent / "web"
+
+# Politique de contenu : l'interface n'a besoin que de ses propres fichiers. Aucun script ni
+# style en ligne, aucune ressource externe, pas d'intégration dans une autre page.
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
+       "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; "
+       "frame-ancestors 'none'")
+# Points d'entrée accessibles sans jeton : la page et ses fichiers (qui ne contiennent aucune
+# donnée) et la vérification de santé. Toutes les données passent par /api avec le jeton.
+SANS_JETON = ("health", "index", "static")
 
 VERSION_SCHEMA = 1
 GRAVITES = ("informatif", "faible", "moyen", "eleve")
@@ -55,13 +67,14 @@ def entier_borne(texte, nom, defaut, minimum, maximum):
     return n
 
 
-def create_app(chemin_db, jeton, delai_indisponible=30):
+def create_app(chemin_db, jeton, delai_indisponible=30, dossier_web=None):
     """delai_indisponible : secondes sans signal de vie du collecteur avant « indisponible »."""
     if not jeton or len(jeton) < 16:
         raise ValueError("jeton absent ou trop court (16 caractères minimum)")
     jeton_octets = jeton.encode("utf-8")
+    dossier_web = Path(dossier_web) if dossier_web else DOSSIER_WEB
 
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=str(dossier_web), static_url_path="/ui")
     app.json.ensure_ascii = False       # accents lisibles dans le JSON
     app.json.sort_keys = False
 
@@ -90,7 +103,7 @@ def create_app(chemin_db, jeton, delai_indisponible=30):
     # --- authentification ------------------------------------------------
     @app.before_request
     def verifier_jeton():
-        if request.endpoint == "health" or request.endpoint is None:
+        if request.endpoint in SANS_JETON or request.endpoint is None:
             return None
         entete = request.headers.get("Authorization", "")
         schema, _, valeur = entete.partition(" ")
@@ -102,6 +115,20 @@ def create_app(chemin_db, jeton, delai_indisponible=30):
         except sqlite3.Error:
             pass
         raise ErreurAPI(401, "non_authentifie", "Jeton absent ou invalide.")
+
+    @app.after_request
+    def en_tetes_securite(reponse):
+        reponse.headers["Content-Security-Policy"] = CSP
+        reponse.headers["X-Content-Type-Options"] = "nosniff"
+        reponse.headers["Referrer-Policy"] = "no-referrer"
+        reponse.headers["X-Frame-Options"] = "DENY"
+        if request.path.startswith("/api"):
+            reponse.headers["Cache-Control"] = "no-store"   # les alertes ne restent pas en cache
+        return reponse
+
+    @app.get("/")
+    def index():
+        return send_from_directory(str(dossier_web), "index.html")
 
     # --- erreurs : toujours {"erreur", "detail"} --------------------------
     @app.errorhandler(ErreurAPI)
