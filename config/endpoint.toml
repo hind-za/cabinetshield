@@ -1,0 +1,46 @@
+# CabinetShield : configuration de l'agent endpoint (valeurs commentées = valeurs par défaut)
+# Toute option absente prend sa valeur par défaut (endpoint/config.py).
+
+[general]
+# appareil = ""                    # vide : nom d'hôte de la machine
+# adresses = []                    # IP de cet appareil (vide : variable CS_ADRESSES_APPAREIL)
+# intervalle = 1.0
+# scan_complet_minutes = 15        # contrôle complet, en plus d'inotify (temps réel)
+# masquer_noms_patients = true     # protection des données : aucun nom de patient en base
+heures_ouverture = "08:00-19:00"
+jours_ouverture = [1, 2, 3, 4, 5, 6]   # 1 = lundi ... 7 = dimanche
+
+[patients]
+# Dossiers où le logiciel du cabinet enregistre les documents des patients
+dossiers = ["/srv/cabinet/dossiers"]
+# seuil_modifications = 20         # fichiers existants modifiés ou renommés...
+# seuil_suppressions = 20          # ... ou supprimés...
+# fenetre_secondes = 60            # ... en moins d'une minute : rythme d'un rançongiciel
+# seuil_entropie = 7.2             # contenu presque aléatoire (fichier chiffré)
+
+[appats]
+# Fichiers que personne n'a de raison d'ouvrir (créés par scripts/creer-dossier-cabinet.py).
+# Le « ! » en tête les place en premier dans l'ordre alphabétique : un rançongiciel qui
+# parcourt les dossiers les touche parmi les premiers.
+fichiers = [
+    "/srv/cabinet/dossiers/!000_Comptabilite_patients_2026.xlsx",
+    "/srv/cabinet/dossiers/!001_Ordonnances_a_signer.docx",
+    "/srv/cabinet/dossiers/archives/!000_Export_DME_complet.csv",
+]
+# alerter_ouverture = true         # mettre false si une sauvegarde lit tous les fichiers
+
+[systeme]
+# chemins = ["/etc/passwd", "/etc/shadow", "/etc/group", "/etc/sudoers", "/etc/sudoers.d",
+#            "/etc/crontab", "/etc/cron.d", "/etc/systemd/system", "/etc/ssh/sshd_config",
+#            "/etc/cabinetshield", "/opt/cabinetshield"]
+
+[cles_ssh]
+# motifs = ["/root/.ssh/authorized_keys", "/home/*/.ssh/authorized_keys"]
+
+[authentification]
+# source = "auto"                  # journald si disponible, sinon fichier
+# seuil_echecs_ssh = 5
+# fenetre_secondes = 120
+
+[auditd]
+# fichier = "/var/log/audit/audit.log"

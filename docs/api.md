@@ -1,4 +1,8 @@
-# API REST CabinetShield, version 1
+# API REST CabinetShield, version 2
+
+Version 2 (semaine 5) : les routes ci-dessous gardent tous leurs champs de la version 1 et en
+gagnent de nouveaux ; les nouvelles routes (incidents, appareils, couverture, journal) et les
+nouveaux champs sont décrits avec des exemples dans **`docs/contrat-s5.md`**.
 
 - Préfixe `/api`, réponses en JSON UTF-8, dates UTC ISO 8601.
 - Authentification : en-tête `Authorization: Bearer <jeton>` sur tout sauf `/api/health`.
@@ -8,11 +12,12 @@
 ## GET /api/health  (200, 503)
 Sans jeton. 200 si l'API lit la base, sinon 503.
 
-    {"statut": "ok", "version_schema": 1}
+    {"statut": "ok", "version_schema": 2}
 
 ## GET /api/alerts  (200, 400, 401)
 Paramètres : page (défaut 1), page_size (défaut 20, max 100), gravite, statut,
-depuis, jusqua (dates ISO). Tri : derniere_vue décroissant.
+depuis, jusqua (dates ISO), et en v2 source (reseau|endpoint), scenario, incident.
+Tri : derniere_vue décroissant.
 
     {"page": 1, "page_size": 20, "total": 3,
      "alertes": [
@@ -37,7 +42,8 @@ Tous les champs de la table alerts, notamment :
      "derniere_alerte": "2026-10-26T12:39:49Z"}
 
 ## GET /api/sensors/status  (200, 401)
-etat : actif | indisponible (dernier_cycle trop ancien) | erreur (erreurs de lecture).
+etat : actif | indisponible (dernier_cycle trop ancien) | erreur (erreur de lecture depuis
+moins de 5 minutes). En v2, la liste `capteurs` donne l'état de chaque capteur.
 
     {"etat": "actif", "dernier_cycle": "2026-10-26T12:45:00Z",
      "dernier_evenement": "2026-10-26T12:39:49Z",

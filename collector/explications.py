@@ -3,38 +3,13 @@
 Principe : une alerte est un signal à vérifier, jamais la preuve d'une compromission.
 Les textes ci-dessous ne doivent donc jamais affirmer qu'une attaque est prouvée.
 """
+from commun.catalogue import SIGNATURES
 
 # Niveau 1 : une entrée par signature_id. Impose la gravité (confiance « elevee »).
-# Les textes des sid 1000001 et 1000003 sont à relire et valider à deux.
+# Les textes viennent désormais du catalogue unique commun/catalogue.py (réseau et endpoint).
 PAR_SIGNATURE = {
-    1000001: {
-        "gravite": "informatif",
-        "explication": (
-            "Un appareil a envoyé un ping (test de présence) vers un autre appareil "
-            "du réseau. C'est un comportement courant, sans danger en général."
-        ),
-        "action": "Aucune action nécessaire, sauf si ces pings sont très nombreux.",
-    },
-    1000002: {
-        "gravite": "moyen",
-        "explication": (
-            "Un appareil a tenté de nombreuses connexions SSH en peu de temps. "
-            "Cela peut indiquer une recherche d'accès non autorisé."
-        ),
-        "action": "Vérifiez si cet appareil est légitime.",
-    },
-    1000003: {
-        "gravite": "eleve",
-        "explication": (
-            "Un appareil du réseau a tenté de se connecter vers l'extérieur sur un "
-            "port parfois utilisé par des outils de contrôle à distance. Cela peut "
-            "indiquer un poste compromis, mais ce n'est pas une preuve."
-        ),
-        "action": (
-            "Identifiez cet appareil et vérifiez rapidement ce qu'il fait ; "
-            "en cas de doute, déconnectez-le du réseau."
-        ),
-    },
+    sid: {"gravite": r.gravite, "explication": r.explication, "action": r.action}
+    for sid, r in SIGNATURES.items()
 }
 
 # Niveau 2 : catégories Suricata connues (champ alert.category d'eve.json).

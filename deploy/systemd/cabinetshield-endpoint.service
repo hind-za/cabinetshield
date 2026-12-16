@@ -1,0 +1,44 @@
+[Unit]
+Description=CabinetShield - agent endpoint (fichiers, appats, authentification)
+Documentation=file:///opt/cabinetshield/docs/endpoint.md
+After=local-fs.target auditd.service cabinetshield-collecteur.service
+
+[Service]
+Type=simple
+User=cabinetshield
+Group=cabinetshield
+# Lecture des journaux systemd (sshd, sudo) et d'audit.log
+SupplementaryGroups=systemd-journal adm
+WorkingDirectory=/opt/cabinetshield
+EnvironmentFile=/etc/cabinetshield/environnement
+ExecStart=/usr/bin/python3 -m endpoint --config ${CS_ENDPOINT_CONFIG} --db ${CS_DB}
+Restart=always
+RestartSec=3
+MemoryMax=192M
+# Moindre privilège : PAS root. Une seule capacité, CAP_DAC_READ_SEARCH : lire n'importe quel
+# fichier (/etc/shadow, /root/.ssh, audit.log) sans pouvoir en modifier aucun.
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cabinetshield
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -46,7 +46,7 @@ class TestAuthentification(BaseAPI):
     def test_health_sans_jeton(self):
         r = self.client.get("/api/health")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.get_json(), {"statut": "ok", "version_schema": 1})
+        self.assertEqual(r.get_json(), {"statut": "ok", "version_schema": 2})
 
     def test_routes_protegees_refusent_sans_jeton(self):
         for methode, url in [("get", "/api/alerts"), ("get", "/api/alerts/1"),
@@ -80,8 +80,9 @@ class TestListe(BaseAPI):
         self.assertEqual((j["page"], j["page_size"], j["total"]), (1, 20, 3))
         self.assertEqual(len(j["alertes"]), 3)
         self.assertEqual(set(j["alertes"][0]),
-                         {"id", "signature", "gravite", "statut", "compteur", "src_ip",
-                          "dest_ip", "dest_port", "premiere_vue", "derniere_vue"})
+                         {"id", "signature", "titre", "gravite", "statut", "compteur", "source",
+                          "appareil", "src_ip", "dest_ip", "dest_port", "scenario", "mitre_id",
+                          "incident_id", "premiere_vue", "derniere_vue"})
         vues = [a["derniere_vue"] for a in j["alertes"]]
         self.assertEqual(vues, sorted(vues, reverse=True))
 
@@ -161,7 +162,7 @@ class TestSummaryEtCapteur(BaseAPI):
         j = self.client.get("/api/sensors/status", headers=AUTH).get_json()
         self.assertEqual(j["etat"], "actif")
         self.assertEqual(set(j), {"etat", "dernier_cycle", "dernier_evenement",
-                                  "erreurs_lecture", "derniere_erreur"})
+                                  "erreurs_lecture", "derniere_erreur", "capteurs"})
 
     def test_capteur_indisponible_si_cycle_trop_ancien(self):
         ancien = (datetime.now(timezone.utc) - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")

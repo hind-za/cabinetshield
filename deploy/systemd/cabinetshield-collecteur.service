@@ -1,0 +1,44 @@
+[Unit]
+Description=CabinetShield - collecteur reseau (eve.json) et correlation en incidents
+Documentation=file:///opt/cabinetshield/docs/deploiement.md
+After=network.target suricata.service
+Wants=suricata.service
+
+[Service]
+Type=simple
+User=cabinetshield
+Group=cabinetshield
+WorkingDirectory=/opt/cabinetshield
+EnvironmentFile=/etc/cabinetshield/environnement
+ExecStart=/usr/bin/python3 -m collector --db ${CS_DB}
+Restart=on-failure
+RestartSec=5
+# Contrainte du projet : 8 Go pour toute la VM. Le collecteur reste sous 128 Mo.
+MemoryMax=128M
+# Durcissement : lecture seule partout sauf la base ; aucun privilège ; pas de réseau.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cabinetshield
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

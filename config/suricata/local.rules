@@ -1,4 +1,40 @@
-# CabinetShield : règles de test (laboratoire, trafic synthétique)
+# CabinetShield : règles Suricata locales (sid 1000001-1000049)
+# Titres, gravités, explications et techniques ATT&CK : commun/catalogue.py.
+# Chaque règle est testée sur un pcap synthétique : tests/test_regles_suricata.py.
+# flags:S,CE : paquet SYN (début de connexion), en ignorant les bits ECN (CWR, ECE).
+
+# --- Règles de test (semaines 1-2) ---------------------------------------------------------
 alert icmp any any -> $HOME_NET any (msg:"CABINETSHIELD TEST Ping informatif"; itype:8; classtype:not-suspicious; sid:1000001; rev:1;)
 alert tcp any any -> $HOME_NET 22 (msg:"CABINETSHIELD TEST Tentatives SSH repetees"; flags:S; threshold:type threshold, track by_src, count 5, seconds 10; classtype:attempted-recon; sid:1000002; rev:1;)
 alert tcp $HOME_NET any -> any 4444 (msg:"CABINETSHIELD TEST Connexion sortante suspecte"; flags:S; classtype:trojan-activity; sid:1000003; rev:1;)
+
+# --- Scénario rançongiciel : partage de fichiers Windows (SMB, port 445) --------------------
+# Ce service ne doit jamais être joignable depuis Internet (WannaCry, 2017).
+alert tcp !$HOME_NET any -> $HOME_NET 445 (msg:"CABINETSHIELD SMB contacte depuis Internet"; flags:S,CE; threshold:type limit, track by_src, count 1, seconds 3600; classtype:attempted-admin; metadata:mitre T1190, scenario ransomware; sid:1000010; rev:1;)
+# Un poste qui ouvre le port 445 de nombreux appareils : propagation de ver ou inventaire.
+alert tcp $HOME_NET any -> $HOME_NET 445 (msg:"CABINETSHIELD Connexions SMB vers de nombreux appareils"; flags:S,CE; threshold:type both, track by_src, count 10, seconds 60; classtype:network-scan; metadata:mitre T1046, scenario ransomware; sid:1000011; rev:1;)
+# Réponse de négociation en SMBv1 (en-tête 0xFF 'SMB', commande 0x72) envoyée PAR le serveur :
+# le serveur accepte encore SMBv1. (La demande du client ne suffit pas : beaucoup de clients
+# modernes l'envoient en SMBv1 tout en proposant SMB2, ce qui ferait des faux positifs.)
+alert tcp any 445 -> any any (msg:"CABINETSHIELD Serveur SMBv1 actif"; flow:to_client,established; content:"|FF|SMB|72|"; offset:4; depth:5; threshold:type limit, track by_src, count 1, seconds 86400; classtype:policy-violation; metadata:mitre T1210, scenario ransomware; sid:1000012; rev:1;)
+
+# --- Scénario accès à distance : bureau à distance (RDP 3389) et SSH (22) -------------------
+alert tcp !$HOME_NET any -> $HOME_NET 3389 (msg:"CABINETSHIELD RDP contacte depuis Internet"; flags:S,CE; threshold:type limit, track by_src, count 1, seconds 3600; classtype:attempted-admin; metadata:mitre T1133, scenario acces_distant; sid:1000013; rev:1;)
+alert tcp any any -> $HOME_NET 3389 (msg:"CABINETSHIELD Tentatives RDP repetees"; flags:S,CE; threshold:type both, track by_src, count 10, seconds 60; classtype:attempted-user; metadata:mitre T1110, scenario acces_distant; sid:1000014; rev:1;)
+alert tcp $HOME_NET any -> $HOME_NET 3389 (msg:"CABINETSHIELD RDP entre deux appareils internes"; flags:S,CE; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; metadata:mitre T1021.001, scenario ransomware; sid:1000015; rev:1;)
+alert tcp !$HOME_NET any -> $HOME_NET 22 (msg:"CABINETSHIELD SSH contacte depuis Internet"; flags:S,CE; threshold:type limit, track by_src, count 1, seconds 3600; classtype:attempted-admin; metadata:mitre T1133, scenario acces_distant; sid:1000016; rev:1;)
+
+# --- Scénario fuite de données médicales : DICOM (104, 11112), HL7, volume -------------------
+alert tcp $HOME_NET any -> !$HOME_NET [104,11112] (msg:"CABINETSHIELD DICOM vers l exterieur"; flags:S,CE; threshold:type limit, track by_src, count 1, seconds 600; classtype:policy-violation; metadata:mitre T1048, scenario exfiltration; sid:1000017; rev:1;)
+# Demande d'association DICOM (A-ASSOCIATE-RQ : PDU 0x01, contexte d'application
+# 1.2.840.10008.3.1.1.1) vers l'extérieur sur un AUTRE port : détection par le contenu.
+alert tcp $HOME_NET any -> !$HOME_NET ![104,11112] (msg:"CABINETSHIELD Association DICOM vers l exterieur sur port inhabituel"; flow:to_server,established; content:"|01 00|"; depth:2; content:"1.2.840.10008.3.1.1.1"; distance:0; within:300; threshold:type limit, track by_src, count 1, seconds 600; classtype:policy-violation; metadata:mitre T1048, scenario exfiltration; sid:1000018; rev:1;)
+# Serveur d'images (PACS) joignable depuis Internet.
+alert tcp !$HOME_NET any -> $HOME_NET [104,11112] (msg:"CABINETSHIELD PACS DICOM contacte depuis Internet"; flags:S,CE; threshold:type limit, track by_src, count 1, seconds 3600; classtype:attempted-admin; metadata:mitre T1190, scenario exfiltration; sid:1000019; rev:1;)
+# HL7 v2 encapsulé MLLP : octet 0x0B puis segment d'en-tête « MSH| », sur n'importe quel port.
+alert tcp $HOME_NET any -> !$HOME_NET any (msg:"CABINETSHIELD Messages HL7 vers l exterieur"; flow:to_server,established; content:"|0B|MSH|7C|"; depth:5; threshold:type limit, track by_src, count 1, seconds 600; classtype:policy-violation; metadata:mitre T1048, scenario exfiltration; sid:1000020; rev:1;)
+# Plus de 100 Mo envoyés vers l'extérieur dans une seule connexion TCP.
+alert tcp $HOME_NET any -> !$HOME_NET any (msg:"CABINETSHIELD Volume sortant important"; flow:to_server,established; stream_size:client,>,104857600; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; metadata:mitre T1048, scenario exfiltration; sid:1000021; rev:1;)
+
+# --- Scénario repérage ------------------------------------------------------------------------
+alert tcp any any -> $HOME_NET any (msg:"CABINETSHIELD Balayage de ports"; flags:S,CE; threshold:type both, track by_src, count 50, seconds 10; classtype:attempted-recon; metadata:mitre T1046, scenario reconnaissance; sid:1000022; rev:1;)

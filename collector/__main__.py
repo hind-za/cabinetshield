@@ -22,6 +22,7 @@ def main():
     c = Collecteur(args.eve, args.db, args.schema)
     if args.une_fois:
         print(c.cycle())
+        print(c.correlateur.cycle())
         c.base.fermer()
     else:
         c.boucle(args.intervalle)

@@ -1,0 +1,28 @@
+## CabinetShield : règles auditd (installées dans /etc/audit/rules.d/ par scripts/installer.sh)
+## Elles disent QUI modifie les fichiers surveillés ; l'agent lit audit.log (clés « cs_ »).
+## -p wa : écriture et changement d'attributs ; -p rwa pour les appâts (la lecture aussi).
+
+# Dossiers patients et fichiers appâts
+-w /srv/cabinet/dossiers -p wa -k cs_patients
+-w /srv/cabinet/dossiers/!000_Comptabilite_patients_2026.xlsx -p rwa -k cs_appat
+-w /srv/cabinet/dossiers/!001_Ordonnances_a_signer.docx -p rwa -k cs_appat
+-w /srv/cabinet/dossiers/archives/!000_Export_DME_complet.csv -p rwa -k cs_appat
+
+# Comptes, droits d'administration, persistance
+-w /etc/passwd -p wa -k cs_comptes
+-w /etc/shadow -p wa -k cs_comptes
+-w /etc/group -p wa -k cs_comptes
+-w /etc/sudoers -p wa -k cs_sudo
+-w /etc/sudoers.d -p wa -k cs_sudo
+-w /etc/crontab -p wa -k cs_cron
+-w /etc/cron.d -p wa -k cs_cron
+-w /var/spool/cron -p wa -k cs_cron
+-w /etc/systemd/system -p wa -k cs_systemd
+-w /etc/ssh/sshd_config -p wa -k cs_ssh
+-w /root/.ssh -p wa -k cs_cles_ssh
+
+# CabinetShield lui-même (un attaquant qui veut l'aveugler)
+-w /etc/cabinetshield -p wa -k cs_cabinetshield
+-w /opt/cabinetshield -p wa -k cs_cabinetshield
+# (pas /var/lib/cabinetshield entier : la base y est écrite chaque seconde)
+-w /var/lib/cabinetshield/ancres-journal.log -p wa -k cs_cabinetshield

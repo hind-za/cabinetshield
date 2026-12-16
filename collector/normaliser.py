@@ -4,6 +4,9 @@ Règles d'attribution : voir docs/gravites.md (ordre de priorité 1 à 4).
 """
 from datetime import datetime, timezone
 
+from commun import catalogue
+from commun.reseau import appareil_concerne
+
 from . import explications as ex
 
 
@@ -41,9 +44,9 @@ def _texte(valeur):
 def attribuer_gravite(signature_id, categorie, severite):
     """Retourne (gravite, confiance, explication, action) selon docs/gravites.md."""
     # 1. Dictionnaire par signature_id : impose la gravité, confiance élevée.
-    entree = ex.PAR_SIGNATURE.get(signature_id)
-    if entree:
-        return entree["gravite"], "elevee", entree["explication"], entree["action"]
+    r = catalogue.regle(signature_id)
+    if r:
+        return r.gravite, r.confiance, r.explication, r.action
 
     cat = ex.PAR_CATEGORIE.get(categorie)
 
@@ -60,6 +63,22 @@ def attribuer_gravite(signature_id, categorie, severite):
 
     # 4. Sinon : moyen, confiance faible.
     return "moyen", "faible", ex.GENERIQUE_EXPLICATION, ex.GENERIQUE_ACTION
+
+
+def contexte_attaque(signature_id, categorie, src_ip, dest_ip):
+    """Titre, technique, tactique, scénario et appareil concerné (catalogue ou catégorie)."""
+    r = catalogue.regle(signature_id)
+    if r:
+        return {"titre": r.titre, "mitre_id": r.mitre, "tactique": r.tactique,
+                "scenario": r.scenario,
+                "appareil": appareil_concerne(r.appareil, src_ip, dest_ip)}
+    indice = catalogue.PAR_CATEGORIE.get(categorie)
+    if indice:
+        scenario, tactique, mitre = indice
+        return {"titre": None, "mitre_id": mitre, "tactique": tactique, "scenario": scenario,
+                "appareil": appareil_concerne("auto", src_ip, dest_ip)}
+    return {"titre": None, "mitre_id": None, "tactique": None, "scenario": None,
+            "appareil": appareil_concerne("auto", src_ip, dest_ip)}
 
 
 def cle_dedup(signature_id, src_ip, dest_ip, dest_port):
@@ -121,4 +140,6 @@ def normaliser(evenement):
         "explication": explication,
         "action_recommandee": action,
         "horodatage": horodatage,
+        "source": "reseau",
+        **contexte_attaque(signature_id, categorie, src_ip, dest_ip),
     }
