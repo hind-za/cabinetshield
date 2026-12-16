@@ -11,8 +11,10 @@ S = c.SIGNATURES
 L = ["# Couverture ATT&CK de CabinetShield", "",
      "*Généré depuis `commun/catalogue.py` par `scripts/generer-couverture.py` : ne pas modifier "
      "à la main.*", "",
-     "Identifiants de la matrice ATT&CK Enterprise. **À vérifier sur attack.mitre.org avant la "
-     "soutenance** (point ouvert : plusieurs identifiants de l'étude avaient été donnés de mémoire).",
+     "Identifiants de la matrice ATT&CK Enterprise, **vérifiés un par un sur attack.mitre.org le "
+     "16/12/2026 (ATT&CK v20.1)**. La v20 a réorganisé la défense : « Désactivation d'outils de "
+     "sécurité » est passée de T1562.001 à **T1685**, sous la nouvelle tactique **TA0112** "
+     "(Defense Impairment) ; TA0005 s'appelle désormais « Stealth ».",
      "",
      f"**{len(S)} détections** ({sum(r.source == 'reseau' for r in S.values())} réseau, "
      f"{sum(r.source == 'endpoint' for r in S.values())} endpoint), "

@@ -2,7 +2,7 @@
 
 *Généré depuis `commun/catalogue.py` par `scripts/generer-couverture.py` : ne pas modifier à la main.*
 
-Identifiants de la matrice ATT&CK Enterprise. **À vérifier sur attack.mitre.org avant la soutenance** (point ouvert : plusieurs identifiants de l'étude avaient été donnés de mémoire).
+Identifiants de la matrice ATT&CK Enterprise, **vérifiés un par un sur attack.mitre.org le 16/12/2026 (ATT&CK v20.1)**. La v20 a réorganisé la défense : « Désactivation d'outils de sécurité » est passée de T1562.001 à **T1685**, sous la nouvelle tactique **TA0112** (Defense Impairment) ; TA0005 s'appelle désormais « Stealth ».
 
 **35 détections** (16 réseau, 19 endpoint), **20 techniques**, 4 scénarios.
 
@@ -47,7 +47,7 @@ Un logiciel malveillant se propage sur le réseau (souvent par le partage de fic
 | Découverte du réseau (TA0007) | T1046 Découverte de services réseau | 1000011 Un appareil contacte le partage de fichiers de nombreux appareils | reseau | eleve |
 | Propagation à d'autres appareils (TA0008) | T1210 Exploitation de services distants | 1000012 Ancien protocole de partage SMBv1 encore actif | reseau | moyen |
 | Propagation à d'autres appareils (TA0008) | T1021.001 Services distants : bureau à distance (RDP) | 1000015 Bureau à distance entre deux appareils du cabinet | reseau | faible |
-| Contournement des défenses (TA0005) | T1562.001 Désactivation d'outils de sécurité | 9000017 Service de sécurité arrêté | endpoint | eleve |
+| Neutralisation des défenses (TA0112) | T1685 Désactivation ou modification des outils de sécurité | 9000017 Service de sécurité arrêté | endpoint | eleve |
 | Impact (chiffrement, destruction) (TA0040) | T1486 Chiffrement de données (rançongiciel) | 9000001 Fichier appât modifié | endpoint | eleve |
 | Impact (chiffrement, destruction) (TA0040) | T1486 Chiffrement de données (rançongiciel) | 9000002 Fichier appât supprimé ou renommé | endpoint | eleve |
 | Impact (chiffrement, destruction) (TA0040) | T1486 Chiffrement de données (rançongiciel) | 9000004 Modification massive de fichiers patients | endpoint | eleve |

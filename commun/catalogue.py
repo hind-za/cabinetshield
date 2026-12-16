@@ -19,7 +19,7 @@ TACTIQUES = {
     "acces_initial": ("TA0001", "Accès initial"),
     "persistance": ("TA0003", "Persistance"),
     "elevation": ("TA0004", "Élévation de privilèges"),
-    "contournement": ("TA0005", "Contournement des défenses"),
+    "contournement": ("TA0112", "Neutralisation des défenses"),   # ATT&CK v20 (ex-TA0005)
     "acces_identifiants": ("TA0006", "Vol d'identifiants"),
     "decouverte": ("TA0007", "Découverte du réseau"),
     "mouvement_lateral": ("TA0008", "Propagation à d'autres appareils"),
@@ -48,7 +48,7 @@ TECHNIQUES = {
     "T1486": "Chiffrement de données (rançongiciel)",
     "T1543.002": "Service système créé ou modifié (systemd)",
     "T1548.003": "Abus de sudo",
-    "T1562.001": "Désactivation d'outils de sécurité",
+    "T1685": "Désactivation ou modification des outils de sécurité",   # ex-T1562.001
     "T1565.001": "Modification de données stockées",
     "T1571": "Port non standard",
 }
@@ -314,7 +314,7 @@ SIGNATURES = {
                "Les rançongiciels désactivent les protections juste avant de chiffrer.",
                "Vérifiez si une maintenance était en cours. Sinon, prévenez votre prestataire "
                "immédiatement.",
-               "T1562.001", "contournement", "ransomware", "hote"),
+               "T1685", "contournement", "ransomware", "hote"),
     9000018: R("Tâche planifiée créée ou modifiée", "moyen",
                "Une tâche qui se lance automatiquement à heure fixe (cron) a été ajoutée ou "
                "modifiée. C'est une manière courante de s'installer durablement.",
