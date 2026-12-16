@@ -7,8 +7,8 @@ Wants=cabinetshield-collecteur.service
 
 [Service]
 Type=simple
-User=cabinetshield
-Group=cabinetshield
+User=cabinetshield-svc
+Group=cabinetshield-svc
 WorkingDirectory=/opt/cabinetshield
 EnvironmentFile=/etc/cabinetshield/environnement
 ExecStart=/usr/bin/python3 -m api --db ${CS_DB} --host 127.0.0.1 --port 5000 --token-file /etc/cabinetshield/jeton

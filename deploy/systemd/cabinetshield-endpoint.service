@@ -5,8 +5,8 @@ After=local-fs.target auditd.service cabinetshield-collecteur.service
 
 [Service]
 Type=simple
-User=cabinetshield
-Group=cabinetshield
+User=cabinetshield-svc
+Group=cabinetshield-svc
 # Lecture des journaux systemd (sshd, sudo) et d'audit.log
 SupplementaryGroups=systemd-journal adm
 WorkingDirectory=/opt/cabinetshield

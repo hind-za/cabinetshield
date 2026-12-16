@@ -3,8 +3,8 @@ Description=CabinetShield - ancrage du journal d'audit (empreinte recopiee hors 
 
 [Service]
 Type=oneshot
-User=cabinetshield
-Group=cabinetshield
+User=cabinetshield-svc
+Group=cabinetshield-svc
 WorkingDirectory=/opt/cabinetshield
 EnvironmentFile=/etc/cabinetshield/environnement
 ExecStart=/usr/bin/python3 -m outils --db ${CS_DB} ancrer --ancres ${CS_ANCRES}

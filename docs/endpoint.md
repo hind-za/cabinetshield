@@ -33,7 +33,7 @@ machine où il tourne, sans dépendance externe (bibliothèque standard Python 3
    écrit en clair dans la base : `dossiers/BENNANI Fatima/cr.pdf` devient
    `dossiers/[d-1a2b3c4d]/[f-9f8e7d6c].pdf` (HMAC-SHA-256 avec la clé du journal, tronqué).
    Le prestataire retrouve le fichier sur la machine : `cabinetshield-outils retrouver f-9f8e7d6c`.
-7. **Moindre privilège.** Le service tourne sous l'utilisateur `cabinetshield` avec la seule
+7. **Moindre privilège.** Le service tourne sous le compte système `cabinetshield-svc` avec la seule
    capacité `CAP_DAC_READ_SEARCH` (lire sans modifier), sans réseau (`PrivateNetwork=yes`),
    `/home` en lecture seule. Il ne peut ni modifier ni supprimer un fichier patient.
 8. **Robuste.** Débordement de la file inotify → contrôle complet. inotify indisponible →

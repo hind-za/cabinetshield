@@ -6,8 +6,8 @@ Wants=suricata.service
 
 [Service]
 Type=simple
-User=cabinetshield
-Group=cabinetshield
+User=cabinetshield-svc
+Group=cabinetshield-svc
 WorkingDirectory=/opt/cabinetshield
 EnvironmentFile=/etc/cabinetshield/environnement
 ExecStart=/usr/bin/python3 -m collector --db ${CS_DB}

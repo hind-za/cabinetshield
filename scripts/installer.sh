@@ -15,7 +15,7 @@ DEPOT="$(cd "$(dirname "$0")/.." && pwd)"
 OPT=/opt/cabinetshield
 ETC=/etc/cabinetshield
 VAR=/var/lib/cabinetshield
-UTIL=cabinetshield
+UTIL=cabinetshield-svc     # compte système dédié, jamais un compte humain
 SERVICES="cabinetshield-collecteur cabinetshield-api cabinetshield-endpoint"
 MINUTEURS="cabinetshield-ancre.timer cabinetshield-retention.timer"
 DEMO=0; AUDITD=1; DESINSTALLER=0
@@ -50,8 +50,13 @@ for p in $PAQUETS; do dpkg -s "$p" >/dev/null 2>&1 || MANQUANTS="$MANQUANTS $p";
 if [ -n "$MANQUANTS" ]; then apt-get update -q && apt-get install -y -q $MANQUANTS; else echo "déjà installés"; fi
 
 etape "2. Compte de service « $UTIL »"
-if id "$UTIL" >/dev/null 2>&1; then echo "existe déjà"
-else useradd --system --home-dir "$VAR" --shell /usr/sbin/nologin "$UTIL"; echo "créé"; fi
+if id "$UTIL" >/dev/null 2>&1; then
+  # Sécurité : ne jamais faire tourner les services sous un compte humain (connexion, sudo…).
+  if [ "$(id -u "$UTIL")" -ge 1000 ] || id -nG "$UTIL" | grep -qw sudo; then
+    echo "ERREUR : « $UTIL » est un compte humain ou administrateur ; abandon." >&2; exit 1
+  fi
+  echo "existe déjà (compte système)"
+else useradd --system --user-group --home-dir "$VAR" --no-create-home --shell /usr/sbin/nologin "$UTIL"; echo "créé"; fi
 
 etape "3. Code dans $OPT"
 install -d -m 755 "$OPT"
@@ -70,7 +75,7 @@ cat > /usr/local/bin/cabinetshield-outils <<'EOF2'
 set -a; . /etc/cabinetshield/environnement; set +a
 cd /opt/cabinetshield || exit 1
 if [ "$(id -u)" -eq 0 ]; then
-  exec runuser -u cabinetshield -- env $(grep -v '^#' /etc/cabinetshield/environnement | xargs) \
+  exec runuser -u cabinetshield-svc -- env $(grep -v '^#' /etc/cabinetshield/environnement | xargs) \
        python3 -m outils --db "$CS_DB" "$@"
 fi
 exec python3 -m outils --db "$CS_DB" "$@"
@@ -116,9 +121,19 @@ fi
 
 etape "7. Règles Suricata"
 install -m 644 "$DEPOT/config/suricata/local.rules" /etc/suricata/rules/local.rules
+# Interface de capture : dummy0 si suricata.yaml l'utilise (VM du projet), créée à chaque démarrage
+if grep -q "interface: dummy0" /etc/suricata/suricata.yaml; then
+  install -m 644 "$DEPOT/deploy/systemd/cabinetshield-capture.service" /etc/systemd/system/
+  install -d /etc/systemd/system/suricata.service.d
+  printf '[Unit]\nRequires=cabinetshield-capture.service\nAfter=cabinetshield-capture.service\n' \
+    > /etc/systemd/system/suricata.service.d/cabinetshield.conf
+  systemctl daemon-reload
+  systemctl enable --now cabinetshield-capture >/dev/null 2>&1 && echo "interface dummy0 prête"
+fi
 if suricata -T -c /etc/suricata/suricata.yaml >/dev/null 2>&1; then
   echo "règles valides"
-  systemctl is-active --quiet suricata && systemctl restart suricata && echo "Suricata redémarré"
+  systemctl enable suricata >/dev/null 2>&1
+  systemctl restart suricata && echo "Suricata démarré"
 else
   echo "ATTENTION : suricata -T a échoué ; vérifiez /etc/suricata/suricata.yaml" >&2
 fi

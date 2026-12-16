@@ -1,0 +1,17 @@
+[Unit]
+Description=CabinetShield - interface de capture dummy0 (port miroir simulé) avant Suricata
+Documentation=file:///opt/cabinetshield/docs/deploiement.md
+Before=suricata.service
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Dans un vrai cabinet, Suricata écoute la carte reliée au port miroir du commutateur et ce
+# service n'est pas nécessaire. Sur la VM du projet, le trafic de test est rejoué sur dummy0.
+ExecStart=/bin/sh -c 'ip link show dummy0 >/dev/null 2>&1 || ip link add dummy0 type dummy'
+ExecStart=/usr/sbin/ip link set dummy0 up
+
+[Install]
+WantedBy=multi-user.target
