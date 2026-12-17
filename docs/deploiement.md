@@ -31,6 +31,7 @@ validées par `suricata -T` avant d'être activées ; règles auditd ; services 
 | `cabinetshield-endpoint` | agent (fichiers, authentifications) | 192 Mo |
 | `cabinetshield-ancre.timer` | ancre du journal, toutes les heures | |
 | `cabinetshield-retention.timer` | purge des alertes traitées de plus de 180 jours, 03:30 | |
+| `cabinetshield-siem` (facultatif) | export CEF/syslog vers un SIEM, si `CS_SIEM` est renseigné (`docs/siem.md`) | 64 Mo |
 
 Durcissement systemd (score `systemd-analyze security` : collecteur 1.0, agent 1.5, API 1.7,
 « OK ») : `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp`, `ProtectKernel*`,

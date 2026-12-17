@@ -33,7 +33,8 @@ etape() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
 if [ "$DESINSTALLER" -eq 1 ]; then
   etape "Arrêt et retrait des services"
-  systemctl disable --now $SERVICES $MINUTEURS 2>/dev/null || true
+  systemctl disable --now $SERVICES $MINUTEURS cabinetshield-siem 2>/dev/null || true
+  rm -rf /etc/systemd/system/cabinetshield-siem.service.d
   rm -f /etc/systemd/system/cabinetshield-*.service /etc/systemd/system/cabinetshield-*.timer
   rm -f /etc/audit/rules.d/cabinetshield.rules
   command -v augenrules >/dev/null && augenrules --load || true
@@ -60,7 +61,7 @@ else useradd --system --user-group --home-dir "$VAR" --no-create-home --shell /u
 
 etape "3. Code dans $OPT"
 install -d -m 755 "$OPT"
-for d in api collector commun endpoint outils web; do
+for d in api collector commun endpoint outils siem web; do
   rm -rf "${OPT:?}/$d"; cp -a "$DEPOT/$d" "$OPT/$d"
 done
 install -d -m 755 "$OPT/docs" "$OPT/config"
@@ -101,6 +102,8 @@ CS_ENDPOINT_CONFIG=$ETC/endpoint.toml
 CS_HOME_NET=192.168.0.0/16,10.0.0.0/8,172.16.0.0/12
 CS_CONSERVATION_JOURS=180
 CS_ADRESSES_APPAREIL="$(hostname -I 2>/dev/null)"
+# Export vers un SIEM (docs/siem.md) : décommenter, puis relancer l'installeur.
+#CS_SIEM=tcp://192.168.1.50:514
 EOF
   chmod 640 "$ETC/environnement"; chown root:"$UTIL" "$ETC/environnement"
 fi
@@ -154,6 +157,30 @@ systemctl enable --now cabinetshield-collecteur
 sleep 2     # le collecteur crée ou migre la base avant l'API
 systemctl enable --now cabinetshield-api cabinetshield-endpoint $MINUTEURS
 systemctl restart $SERVICES
+
+etape "10. Export vers le SIEM"
+CS_SIEM=$(sed -n 's/^CS_SIEM=//p' "$ETC/environnement" | tail -1 | tr -d "\"'")
+if [ -n "$CS_SIEM" ]; then
+  # Le seul service qui a le réseau ne peut parler qu'au SIEM, si son adresse est une IP.
+  HOTE_SIEM=$(python3 -c "import sys,urllib.parse as u; print(u.urlsplit(sys.argv[1]).hostname or '')" "$CS_SIEM")
+  install -d /etc/systemd/system/cabinetshield-siem.service.d
+  if python3 -c "import ipaddress,sys; ipaddress.ip_address(sys.argv[1])" "$HOTE_SIEM" 2>/dev/null; then
+    printf '[Service]\nIPAddressDeny=any\nIPAddressAllow=localhost %s\n' "$HOTE_SIEM" \
+      > /etc/systemd/system/cabinetshield-siem.service.d/destination.conf
+    echo "réseau du service limité à $HOTE_SIEM"
+  else
+    rm -f /etc/systemd/system/cabinetshield-siem.service.d/destination.conf
+    echo "destination donnée par un nom : réseau du service non limité à une adresse"
+  fi
+  systemctl daemon-reload
+  systemctl enable cabinetshield-siem >/dev/null 2>&1
+  systemctl restart cabinetshield-siem
+  ( cd "$OPT" && runuser -u "$UTIL" -- env $(grep -v '^#' "$ETC/environnement" | xargs) \
+      python3 -m siem --db "$VAR/cabinetshield.db" --test ) || echo "ATTENTION : SIEM injoignable pour l'instant" >&2
+else
+  systemctl disable --now cabinetshield-siem >/dev/null 2>&1 || true
+  echo "désactivé (renseigner CS_SIEM dans $ETC/environnement pour l'activer)"
+fi
 
 etape "Terminé"
 systemctl --no-pager --lines=0 status $SERVICES | grep -E "●|Active:"

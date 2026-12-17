@@ -48,6 +48,7 @@ présente le résultat dans une interface web compréhensible par du personnel n
 | Base SQLite | Stockage local, sans serveur (mode WAL : lecture et écriture simultanées) | `docs/schema.sql` |
 | API REST | Accès authentifié aux alertes, incidents, appareils, couverture, journal | `api/` |
 | Outils | Vérification du journal, ancres, purge, retrouver un fichier masqué | `outils/` |
+| Export SIEM (facultatif) | Envoie alertes et incidents au SIEM du prestataire (CEF sur syslog : Kaspersky KUMA, Splunk, Sentinel, Wazuh…) | `siem/` |
 
 **Pourquoi une seule machine et SQLite ?** Un cabinet n'a ni administrateur ni serveur. Une base
 sans serveur, un seul fichier, sauvegardable par simple copie, suffit pour quelques milliers
@@ -258,6 +259,15 @@ collecteur 1.0, agent 1.5, API 1.7 sur 10, niveau « OK » (plus c'est bas, mieu
 - Protection XSS testée : la base de démonstration contient une alerte piège dont le titre
   contient `<script>` et `<img onerror>` ; l'interface doit l'afficher comme du texte.
 
+**Export vers un SIEM.** Un prestataire qui surveille plusieurs cabinets centralise leurs
+alertes dans son SIEM. Le service facultatif `cabinetshield-siem` les lui envoie au format
+**CEF sur syslog** (UDP, TCP ou TLS avec vérification du certificat). C'est le seul service
+qui a accès au réseau ; il ouvre la base en lecture seule et, si la destination est une adresse
+IP, le noyau lui interdit toute autre destination (`IPAddressDeny=any`,
+`IPAddressAllow=<SIEM>`). Envoi « au moins une fois » : un SIEM en panne ne fait rien perdre.
+Les champs sont échappés : un titre d'alerte fabriqué par un attaquant ne peut pas injecter un
+faux message dans le SIEM. Détail : `docs/siem.md`.
+
 **Données de santé (loi 09-08).** Un nom de fichier patient n'est jamais écrit en clair :
 `dossiers/BENNANI Fatima/cr.pdf` devient `dossiers/[d-1a2b3c4d]/[f-9f8e7d6c].pdf` (HMAC tronqué).
 Le prestataire peut retrouver le vrai fichier sur la machine, avec root :
@@ -269,7 +279,8 @@ Le prestataire peut retrouver le vrai fichier sur la machine, avec root :
 ## 9. Validation
 
 ### Tests automatiques
-**133 tests** (`python3 -m unittest discover -s tests`), tous réussis sur la VM installée :
+**146 tests** (`python3 -m unittest discover -s tests`) : les 133 tests du socle, réussis sur
+la VM installée, et 13 tests de l'export SIEM (faux SIEM en UDP, TCP et TLS) :
 API (authentification, pagination, validation, XSS), collecteur, corrélation, agent (dont
 inotify réel), journal d'audit (falsifications, concurrence, migration), règles Suricata
 (13 captures rejouées). Les tests forcent le mode « sans clé » du journal : ils ne dépendent pas
