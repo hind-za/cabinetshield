@@ -226,7 +226,7 @@ class TestRobustesse(BaseAPI):
 
     def test_accents_non_echappes(self):
         brut = self.client.get("/api/alerts/2", headers=AUTH).get_data(as_text=True)
-        self.assertIn("tenté", brut)
+        self.assertIn("essayé", brut)
 
 
 if __name__ == "__main__":

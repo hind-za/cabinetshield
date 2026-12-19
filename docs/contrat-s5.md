@@ -112,8 +112,11 @@ Intégrité du journal d'audit (badge « journal intègre » dans l'interface).
 `mode` vaut `sans_cle` sur un poste de développement (afficher un avertissement discret).
 
 ### GET /api/journal
-Paramètres `page`, `page_size`. Entrées : `id, horodatage, acteur, action, alerte_id, detail,
-empreinte`, des plus récentes aux plus anciennes.
+Paramètres `page`, `page_size`, et `contient` (texte de 1 à 64 caractères cherché dans `detail`,
+ex. une adresse IP, pour une demande d'accès ; la recherche est tracée). Entrées : `id,
+horodatage, acteur, action, alerte_id, detail, empreinte`, des plus récentes aux plus anciennes.
+Si le début du journal a été purgé (durée de conservation), `/api/journal/verification` renvoie
+aussi `point_de_reprise` (id de la dernière ligne purgée).
 
 ## 7. Base de démonstration v2
     python3 scripts/creer-base-demo.py --db /tmp/demo.db

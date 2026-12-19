@@ -216,5 +216,41 @@ class TestRetention(BaseV2):
         self.assertTrue(self.get("/api/journal/verification")["integre"])
 
 
+class TestDroitAcces(BaseV2):
+    """Loi 09-08, art. 7 : retrouver tout ce qui concerne une adresse ou un compte."""
+
+    def recherches(self):
+        return [d for (d,) in self.sql("SELECT detail FROM admin_log WHERE action = "
+                                       "'recherche_personne' ORDER BY id")]
+
+    def test_filtre_par_adresse_ip(self):
+        j = self.get(f"/api/alerts?ip={INTERNET}")
+        self.assertEqual(sorted(a["signature_id"] for a in j["alertes"]), [1000016, 9000011])
+        self.assertEqual(self.get("/api/alerts?ip=192.168.1.40")["total"], 1)
+        self.assertEqual(self.recherches(), [f"ip={INTERNET}", "ip=192.168.1.40"])
+
+    def test_filtre_par_compte(self):
+        j = self.get("/api/alerts?compte=root")
+        self.assertEqual([a["signature_id"] for a in j["alertes"]], [9000011])
+        self.assertEqual(self.get("/api/alerts?compte=alice")["total"], 0)
+        self.assertEqual(self.get(f"/api/alerts?compte=root&ip={INTERNET}")["total"], 1)
+
+    def test_parametres_invalides(self):
+        for url in ("/api/alerts?ip=pas-une-ip", "/api/alerts?compte=x%27%20OR%201%3D1%20--",
+                    "/api/alerts?compte=", "/api/journal?contient="):
+            r = self.client.get(url, headers=AUTH)
+            self.assertEqual(r.status_code, 400, url)
+        self.assertEqual(self.recherches(), [])
+
+    def test_journal_filtre_et_trace(self):
+        self.client.get("/api/alerts", headers={"Authorization": "Bearer faux"})
+        j = self.get("/api/journal?contient=/api/alerts")
+        actions = [e["action"] for e in j["entrees"]]
+        self.assertIn("connexion_refusee", actions)
+        self.assertNotIn("incident_cree", actions)
+        self.assertEqual(self.get("/api/journal?contient=100%25")["total"], 0)   # % littéral
+        self.assertTrue(self.get("/api/journal/verification")["integre"])
+
+
 if __name__ == "__main__":
     unittest.main()
