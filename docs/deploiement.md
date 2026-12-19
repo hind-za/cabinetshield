@@ -61,10 +61,11 @@ puis http://127.0.0.1:5000 dans le navigateur, avec le jeton de `/etc/cabinetshi
 ## 5. Outils
     sudo cabinetshield-outils verifier-journal
     sudo cabinetshield-outils ancrer
-    sudo cabinetshield-outils purger --jours 180 --simulation
+    sudo cabinetshield-outils purger --jours 180 --journal-jours 1095 --simulation
     sudo cabinetshield-outils retrouver f-9f8e7d6c      # nom masqué -> fichier réel
 
 ## 6. Variables (`/etc/cabinetshield/environnement`)
 `CS_DB`, `CS_ANCRES`, `CS_CLE_JOURNAL`, `CS_ENDPOINT_CONFIG`, `CS_HOME_NET` (réseau du
-cabinet, par défaut les plages privées), `CS_CONSERVATION_JOURS` (180),
+cabinet, par défaut les plages privées), `CS_CONSERVATION_JOURS` (180, alertes et incidents
+traités), `CS_JOURNAL_JOURS` (1095, journal d'audit),
 `CS_ADRESSES_APPAREIL` (adresses de la machine, pour relier alertes réseau et agent).

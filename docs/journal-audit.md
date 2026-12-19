@@ -42,8 +42,28 @@ modifié (l'empreinte ne correspond plus)", ...}`.
 ## Ce qui est journalisé
 `changement_statut`, `changement_statut_incident`, `connexion_refusee` (API) ; `incident_cree`,
 `alerte_reouverte` (collecteur) ; `agent_demarre`, `agent_arrete`, `reference_integrite_creee`
-(agent) ; `migration_schema`, `purge` (outils). Les lignes antérieures à la version 2 sont
+(agent) ; `reference_integrite_convertie` (agent) ; `migration_schema`, `purge`, `purge_journal`
+(outils). Les lignes antérieures à la version 2 sont
 « scellées » à la migration : elles entrent dans la chaîne telles quelles, avec `acteur` vide.
+
+## Durée de conservation
+Le journal ne contient aucune donnée de patient, mais des données du personnel (comptes,
+adresses IP). La loi 09-08 (art. 3) impose une durée limitée : **3 ans par défaut**
+(`CS_JOURNAL_JOURS=1095`), plus longue que celle des alertes (180 jours) pour garder la preuve
+des actions. Le minuteur quotidien `cabinetshield-retention` applique les deux durées.
+
+Supprimer le début d'une chaîne la casserait. La purge procède donc ainsi :
+1. elle **refuse** de purger un journal non intègre (on ne détruit pas une preuve) ;
+2. elle supprime les lignes antérieures à la limite et garde l'empreinte de la dernière
+   supprimée comme **point de reprise** (`etat_interne`) ;
+3. elle écrit une ligne `purge_journal` chaînée qui cite ce point (`reprise #id empreinte`).
+
+La vérification part alors du point de reprise au lieu de `GENESE`. Un point de reprise posé à la
+main, sans ligne `purge_journal` qui le confirme, est signalé (« début du journal supprimé sans
+purge enregistrée ») ; effacer le point de reprise casse la chaîne. Les ancres des lignes purgées
+sont ignorées, sauf celle du point de reprise, qui doit toujours correspondre.
+
+    sudo cabinetshield-outils purger --journal-jours 1095 --simulation
 
 ## Limite honnête
 Un attaquant root peut retirer `chattr +a`, réécrire les ancres et la base. On le détecte
@@ -51,6 +71,7 @@ seulement si les ancres ont été copiées ailleurs (amélioration : les envoyer
 courriel au prestataire). C'est une limite affichée dans `/api/couverture`.
 
 ## Tests
-`tests/test_journal.py` (15 tests) : chaîne intacte, déclencheurs, modification, suppression,
+`tests/test_journal.py` : chaîne intacte, déclencheurs, modification, suppression,
 mauvaise clé, faussaire qui recalcule la chaîne avec sa propre clé, troncature, chaîne recalculée
-en mode sans clé (détectée par les ancres), deux processus concurrents, migration v1 → v2.
+en mode sans clé (détectée par les ancres), deux processus concurrents, migration v1 → v2,
+purge avec point de reprise (faux point de reprise, point effacé, journal falsifié refusé).
