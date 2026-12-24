@@ -76,8 +76,9 @@ cat > /usr/local/bin/cabinetshield-outils <<'EOF2'
 set -a; . /etc/cabinetshield/environnement; set +a
 cd /opt/cabinetshield || exit 1
 if [ "$(id -u)" -eq 0 ]; then
-  exec runuser -u cabinetshield-svc -- env $(grep -v '^#' /etc/cabinetshield/environnement | xargs) \
-       python3 -m outils --db "$CS_DB" "$@"
+  # runuser transmet les variables chargées ci-dessus (ne pas les redécouper : la liste
+  # d'adresses IP contient des espaces)
+  exec runuser -u cabinetshield-svc -- python3 -m outils --db "$CS_DB" "$@"
 fi
 exec python3 -m outils --db "$CS_DB" "$@"
 EOF2
@@ -176,8 +177,8 @@ if [ -n "$CS_SIEM" ]; then
   systemctl daemon-reload
   systemctl enable cabinetshield-siem >/dev/null 2>&1
   systemctl restart cabinetshield-siem
-  ( cd "$OPT" && runuser -u "$UTIL" -- env $(grep -v '^#' "$ETC/environnement" | xargs) \
-      python3 -m siem --db "$VAR/cabinetshield.db" --test ) || echo "ATTENTION : SIEM injoignable pour l'instant" >&2
+  ( set -a; . "$ETC/environnement"; set +a
+    cd "$OPT" && runuser -u "$UTIL" -- python3 -m siem --db "$VAR/cabinetshield.db" --test ) || echo "ATTENTION : SIEM injoignable pour l'instant" >&2
 else
   systemctl disable --now cabinetshield-siem >/dev/null 2>&1 || true
   echo "désactivé (renseigner CS_SIEM dans $ETC/environnement pour l'activer)"
