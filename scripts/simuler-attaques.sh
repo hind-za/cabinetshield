@@ -39,6 +39,8 @@ done
 titre() { printf '\n\033[1;36m=== %s ===\033[0m\n' "$*"; }
 etape() { printf '  \033[1m→\033[0m %s\n' "$*"; }
 attendre() { sleep "$PAUSE"; }
+# Repères horaires lus par scripts/banc-essai.py (rien n'est affiché pendant une démonstration)
+marque() { [ -z "${CS_BANC:-}" ] || echo "@$1"; }
 
 # ---------------------------------------------------------------- vérifications
 [ "$(id -u)" -eq 0 ] || { echo "À lancer avec sudo (rejeu réseau, dossier de démonstration)." >&2; exit 1; }
@@ -63,6 +65,7 @@ trap nettoyer EXIT
 
 rejouer() {   # rejouer <capture> <ce que voit le cabinet>
   etape "$2"
+  marque "$1"
   tcpreplay -q -i "$INTERFACE" --topspeed "$CAPTURES/$1.pcap" >/dev/null 2>&1
   attendre
 }
@@ -84,9 +87,12 @@ rancongiciel_poste() {
   etape "Sur le poste : un « rançongiciel » chiffre 25 fichiers fictifs"
   install -d -m 750 "$SIMULATION"
   for i in $(seq -w 1 25); do
-    echo "PATIENT FICTIF de simulation n°$i (aucune donnée réelle)" > "$SIMULATION/compte-rendu-$i.txt"
+    # Plus de 512 octets : en dessous, l'agent ne peut pas juger si un contenu est chiffré.
+    for _ in $(seq 40); do echo "PATIENT FICTIF de simulation n°$i (aucune donnée réelle)"; done \
+      > "$SIMULATION/compte-rendu-$i.txt"
   done
   sleep 3                                   # l'agent enregistre la référence des fichiers
+  marque rancongiciel_poste
   for f in "$SIMULATION"/*.txt; do
     head -c 4096 /dev/urandom > "$f"        # contenu devenu aléatoire : « chiffré »
     mv "$f" "$f.locked"                     # extension typique d'un rançongiciel
@@ -95,6 +101,7 @@ rancongiciel_poste() {
     > "$SIMULATION/LISEZ-MOI_RANCON.txt"
   attendre
   etape "Il touche un fichier appât (faux fichier placé exprès)"
+  marque fichier_appat
   printf 'SIMULATION CabinetShield %s\n' "$(date -Is)" >> "$APPAT"
   attendre
 }
@@ -123,6 +130,7 @@ case "$SCENARIO" in
 esac
 if [ -d "$SIMULATION" ]; then
   etape "Nettoyage : suppression des fichiers fictifs de la simulation"
+  marque suppression
   rm -rf "$SIMULATION"                      # (l'agent le signale : « suppression massive »)
 fi
 
