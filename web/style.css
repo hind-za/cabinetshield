@@ -362,10 +362,206 @@ ul, ol { padding: 0; list-style: none; }
   @keyframes entree { from { transform: translateX(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
 }
 
+/* ---------- Pages ---------- */
+.onglets {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.25rem;
+  background: var(--papier);
+  border-bottom: 1.5px solid var(--trait);
+  overflow-x: auto;
+}
+.onglets a {
+  color: var(--encre-douce);
+  text-decoration: none;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 4px solid transparent;
+  white-space: nowrap;
+}
+.onglets a:hover { color: var(--encre); border-bottom-color: var(--trait); }
+.onglets a[aria-current="page"] { color: var(--accent-fonce); font-weight: 700; border-bottom-color: var(--accent); }
+.onglets a:focus-visible { outline-offset: -3px; }
+.page:focus, .page h1:focus { outline: none; }  /* focus posé par le script, pas un élément à activer */
+.vue { display: grid; gap: 2.25rem; min-width: 0; }
+.vue > * { min-width: 0; }
+.vue h2 { font-size: 1.3rem; }
+.page a:not(.ligne) { color: var(--accent-fonce); }
+.discret { color: var(--encre-douce); font-size: 0.93rem; }
+.bloc-ligne { display: block; font-weight: 400; }
+.impression-seulement { display: none; }
+.filtre-actif { margin-bottom: 1rem; }
+
+.journal { font-size: 0.92rem; color: var(--encre-douce); }
+.journal-altere {
+  color: var(--eleve-texte);
+  background: var(--eleve-fond);
+  font-weight: 700;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--rayon);
+}
+.capteur-autres { color: var(--accent-fonce); white-space: nowrap; }
+
+/* ---------- Badge MITRE ---------- */
+.mitre {
+  display: inline-block;
+  font-size: 0.84rem;
+  color: var(--encre-douce);
+  border: 1.5px solid var(--trait);
+  border-radius: var(--rayon);
+  padding: 0 0.45rem;
+  background: var(--papier);
+}
+.mitre-id { font-weight: 700; color: var(--encre); }
+
+/* ---------- Score ---------- */
+.jauge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 0.4rem;
+  width: 7.75rem;
+}
+.jauge-nombre { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.jauge-sur { white-space: nowrap; font-size: 0.84rem; color: var(--encre-douce); }
+.jauge-fond { grid-column: 1 / -1; height: 0.45rem; background: var(--trait); border-radius: 999px; overflow: hidden; }
+.jauge-barre { display: block; height: 100%; background: var(--g, var(--informatif)); }
+
+a.ligne { color: var(--encre); }
+.ligne-incident { grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem 1.5rem; }
+.ligne-incident .ligne-corps { display: grid; gap: 0.2rem; min-width: 0; }
+.ligne-incident .ligne-titre { font-size: 1.1rem; }
+.ligne-incident .ligne-droite { grid-row: auto; grid-column: auto; }
+
+/* ---------- Un incident ---------- */
+.retour-liste { justify-self: start; }
+.incident { display: grid; gap: 1.5rem; }
+.incident > * { min-width: 0; }
+.incident-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+.incident-tete > div { display: grid; gap: 0.6rem; min-width: 0; }
+.incident-tete h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.2; overflow-wrap: anywhere; }
+.incident-tete .jauge { flex: none; width: 10rem; }
+.incident-tete .jauge-nombre { font-size: 3rem; }
+.incident-tete .sous-phrase { margin-top: 0; }
+.incident-suivi .discret { margin-top: 0.5rem; }
+.bloc {
+  background: var(--papier);
+  border: 1.5px solid var(--trait);
+  border-radius: var(--rayon);
+  padding: 1.25rem 1.4rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.bloc > * { min-width: 0; }
+.bloc p { max-width: 68ch; }
+.bloc h3 { font-size: 1rem; margin-top: 0.6rem; }
+.bloc-tete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.bloc-alertes { background: none; border: none; padding: 0; }
+.puces { list-style: disc; padding-left: 1.3rem; display: grid; gap: 0.35rem; max-width: 72ch; }
+
+.plan { border-color: var(--accent); }
+.plan-liste { display: grid; gap: 0.7rem; }
+.plan-liste li { display: grid; grid-template-columns: 7rem 1fr; gap: 0.1rem 1rem; }
+.plan-minute { font-weight: 700; color: var(--accent-fonce); }
+.plan-action { max-width: 62ch; }
+.plan-qui { grid-column: 2; font-size: 0.9rem; color: var(--encre-douce); }
+.plan-premieres li { background: var(--accent-pale); border-radius: var(--rayon); padding: 0.9rem 1rem; }
+.plan-premieres .plan-action { font-size: 1.2rem; line-height: 1.35; font-weight: 700; }
+
+.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; }
+.etapes li { border-top: 5px solid var(--trait); padding-top: 0.5rem; display: grid; align-content: start; color: var(--encre-douce); }
+.etapes .etape-vue { border-top-color: var(--accent); color: var(--encre); }
+.etape-vue .etape-nom { font-weight: 700; }
+.etape-etat { font-size: 0.88rem; }
+
+/* ---------- Tableaux ---------- */
+.defilement { overflow-x: auto; }
+.tableau { width: 100%; border-collapse: collapse; }
+.tableau caption { text-align: left; font-weight: 700; padding-bottom: 0.3rem; }
+.tableau th, .tableau td { text-align: left; vertical-align: top; padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1.5px solid var(--trait); overflow-wrap: anywhere; }
+.tableau tr > :last-child { padding-right: 0; }
+.tableau thead th { font-size: 0.9rem; color: var(--encre-douce); }
+.tableau tfoot th, .tableau tfoot td { border-bottom: none; font-weight: 700; }
+.tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tableau tbody th { font-weight: 400; }
+.tableau-appareils { background: var(--papier); min-width: 44rem; }
+.tableau-appareils th, .tableau-appareils td { padding: 0.8rem 1rem; }
+.tableau-appareils tr > :last-child { padding-right: 1rem; }
+.tableau-appareils tbody th { font-weight: 700; }
+.lien {
+  font: inherit;
+  color: var(--accent-fonce);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.capteurs { display: grid; gap: 0.7rem; margin-top: 0.8rem; }
+.capteurs li { display: flex; align-items: baseline; gap: 0.6rem; font-weight: 400; }
+
+/* ---------- Couverture ---------- */
+.couverture { display: grid; gap: 1.25rem; }
+.etape-couverture { border-top: 1.5px solid var(--trait); padding-top: 0.6rem; }
+.etape-couverture summary { cursor: pointer; font-weight: 700; }
+.etape-couverture summary .discret { font-weight: 400; }
+.detections { display: grid; gap: 0.6rem; margin-top: 0.6rem; padding-left: 1.1rem; }
+.detections li { display: grid; }
+.limites dl { display: grid; gap: 0.2rem; }
+.limites dt { font-weight: 700; margin-top: 0.5rem; }
+.limites dd { max-width: 72ch; }
+
+/* ---------- Rapport ---------- */
+.rapport-options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-top: 1.25rem; }
+.rapport-options label { display: grid; gap: 0.2rem; font-size: 0.93rem; }
+.rapport-options select, .rapport-options input {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  min-height: 2.5rem;
+  border: 1.5px solid var(--encre-douce);
+  border-radius: var(--rayon);
+  background: var(--papier);
+  color: var(--encre);
+}
+.rapport { background: var(--papier); border: 1.5px solid var(--trait); border-radius: var(--rayon); padding: 2rem; display: grid; gap: 1.75rem; }
+.rapport > * { min-width: 0; }
+.rapport section { display: grid; gap: 0.6rem; }
+.rapport section > * { min-width: 0; }
+.rapport h2 { font-size: 1.5rem; }
+.rapport p { max-width: 72ch; }
+.rapport-comptes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: start; gap: 1.5rem; }
+
+/* ---------- Détail : lieu et incident ---------- */
+.detail-contexte { color: var(--encre-douce); overflow-wrap: anywhere; }
+.detail-contexte .mitre { margin-top: 0.4rem; }
+.lien-incident { color: var(--accent-fonce); justify-self: start; }
+
+/* ---------- Impression : rapport mensuel, incident, ou plan de réponse seul ---------- */
+@media print {
+  @page { margin: 16mm; }
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  .entete, .onglets, .saut, .retour-liste, .pagination, .barre-filtres, .sans-impression, .detail, .voile, .retour { display: none !important; }
+  .impression-seulement { display: block; }
+  .page { width: 100%; padding: 0; }
+  .rapport, .bloc { border: none; padding: 0; }
+  .defilement { overflow: visible; }
+  h2, h3, thead { break-after: avoid; }
+  tr, .plan-liste li, .ligne, .rapport-comptes { break-inside: avoid; }
+  .plan-premieres li { border: 1.5px solid var(--encre); }
+  .jauge-barre, .capteur-pastille { print-color-adjust: exact; }
+  .a-remplir { width: 50%; }
+  .signature { display: flex; justify-content: space-between; margin-top: 2rem; padding-bottom: 4rem; }
+  body[data-impression="plan"] .incident > :not(.plan):not(.incident-tete) { display: none; }
+}
+
 /* ---------- Petits écrans ---------- */
 @media (max-width: 40rem) {
   .entete { flex-wrap: wrap; padding: 0.6rem 1rem; }
-  .capteur { order: 3; flex-basis: 100%; }
+  .capteur { order: 3; flex-basis: 100%; flex-wrap: wrap; align-items: baseline; }
+  .capteur > span:last-of-type { flex: 1; min-width: 0; }
+  .capteur-autres { flex-basis: 100%; }
+  .entete { gap: 0.4rem 0.75rem; }
+  .entete .bouton { margin-left: auto; padding: 0.3rem 0.4rem; }
   .page { padding: 1.5rem 1rem 3rem; gap: 1.75rem; }
   .barre-filtres h2 { flex-basis: 100%; }
   .ligne { grid-template-columns: 1fr; }
@@ -381,4 +577,13 @@ ul, ol { padding: 0; list-style: none; }
     margin-top: 0.25rem;
   }
   .detail { width: 100%; border-left: none; }
+  .onglets { padding: 0 0.5rem; flex-wrap: wrap; }
+  .onglets a { padding: 0.5rem 0.6rem; }
+  .ligne-incident { grid-template-columns: auto 1fr; }
+  .ligne-incident .ligne-droite { grid-column: 1 / -1; }
+  .incident-tete { flex-direction: column; gap: 1rem; }
+  .bloc { padding: 1rem; }
+  .plan-liste li { grid-template-columns: 1fr; }
+  .plan-qui { grid-column: 1; }
+  .rapport { padding: 1.1rem; }
 }
