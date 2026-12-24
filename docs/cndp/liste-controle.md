@@ -7,31 +7,28 @@ cabinet** (aucun logiciel ne remplace une démarche du responsable du traitement
 |---|---|---|---|---|
 | 1 | Finalité déterminée, pas d'usage incompatible (art. 3-1-b) | Une seule finalité : la sécurité ; aucune fonction de suivi d'activité | L'écrire dans la charte informatique ; ne pas utiliser les alertes pour contrôler les horaires | ☐ |
 | 2 | Données adéquates et non excessives (art. 3-1-c) | Pas de contenu médical, noms de patients masqués, alertes dédupliquées | — | ✅ |
-| 3 | Durée de conservation limitée (art. 3-1-e, sanction art. 55) | Purge automatique à 180 jours, réglable (`CS_CONSERVATION_JOURS`) | Valider la durée et l'indiquer dans la déclaration | ☐ |
+| 3 | Durée de conservation limitée (art. 3-1-e, sanction art. 55) | Purge automatique : alertes et incidents traités à 180 jours (`CS_CONSERVATION_JOURS`), journal d'audit à 3 ans (`CS_JOURNAL_JOURS`) | Valider les deux durées et les indiquer dans la déclaration | ☐ |
 | 4 | Déclaration ou autorisation préalable (art. 12, sanction art. 52) | Fiche de traitement prête (`fiche-traitement.md`) | Déposer la déclaration du traitement de sécurité ; vérifier l'autorisation du traitement « suivi des patients » (D-941-2025) | ☐ |
 | 5 | Information des personnes (art. 5) | Modèles prêts (`affiche-information.md`) | Afficher l'avis pour le personnel ; compléter l'information des patients | ☐ |
-| 6 | Droits d'accès, de rectification, d'opposition (art. 7 à 9, sanction art. 53) | Les alertes sont dans une base locale interrogeable ; **pas encore de filtre par compte ou par adresse** dans l'API ou l'interface (point ouvert n° 4) | Désigner qui répond aux demandes et dans quel délai | ☐ |
+| 6 | Droits d'accès, de rectification, d'opposition (art. 7 à 9, sanction art. 53) | Recherche par adresse IP ou par compte dans l'API (`GET /api/alerts?ip=…`, `?compte=…`), chaque recherche étant tracée | Désigner qui répond aux demandes et dans quel délai | ☐ |
 | 7 | Sécurité et confidentialité (art. 23, sanctions art. 58 et 61) | Mesures listées dans la fiche, rubrique 6 | Faire signer au prestataire un contrat avec clauses de sécurité (art. 23-2) ; protéger le jeton et la clé | ☐ |
 | 8 | Transfert à l'étranger (art. 43, 44, sanction art. 60) | Aucun transfert par défaut | Si le SIEM du prestataire est à l'étranger : autorisation préalable | ☐ |
 | 9 | Données sensibles (santé) traitées seulement si autorisées (art. 21, sanction art. 57) | Contenu médical jamais lu ni stocké | — | ✅ |
 
-## Points ouverts, signalés à l'étudiante A
-1. **Chemins de fichiers en clair dans la base.** Les alertes masquent les noms de patients, mais
-   la table de référence de l'agent (`fim_reference`, colonne `chemin`) garde le chemin réel de
-   chaque fichier, ce qui est nécessaire pour comparer les versions. La base n'est lisible que
-   par le compte de service (0750), mais une copie de la base contiendrait les noms des
-   patients. Piste : stocker dans cette table le chemin masqué (HMAC) plutôt que le chemin réel.
-2. **Le journal d'audit n'est jamais purgé.** C'est voulu pour la preuve, mais l'article 3-1-e
-   demande une durée définie. Proposition : archiver puis supprimer au-delà de 3 ans, en gardant
-   la dernière ancre pour que la vérification reste possible.
-3. **Pas de notification obligatoire des fuites.** La loi 09-08 ne prévoit pas de délai de
-   notification d'une violation à la CNDP. Les plans de réponse (`docs/plans-reponse.md`)
-   recommandent quand même d'en informer la CNDP et les patients concernés, sur décision du
-   responsable du traitement.
+## Points signalés à l'étudiante A et corrigés
+Trouvés en remplissant cette liste, corrigés sur la branche `a/s5-conformite` (à fusionner
+avant ou avec ce document) :
+1. **Chemins de fichiers patients en clair** dans la table de référence de l'agent
+   (`fim_reference`) : elle ne garde plus que leur empreinte HMAC.
+2. **Journal d'audit jamais purgé** : durée de 3 ans, avec un point de reprise chaîné pour que la
+   vérification reste possible (`docs/journal-audit.md`).
+3. **Retrouver les données d'une personne** (droit d'accès, art. 7) : filtres `ip` et `compte`
+   dans l'API. L'interface ne les propose pas encore : c'est le prestataire qui fait la recherche.
 
-4. **Retrouver les données d'une personne.** Pour répondre à une demande d'accès (art. 7), il
-   faut extraire les alertes d'un compte ou d'une adresse IP : un filtre `objet` ou `src_ip`
-   dans `GET /api/alerts` le permettrait (modification du contrat, côté A).
+## À savoir : pas de notification obligatoire des fuites
+La loi 09-08 ne prévoit pas de délai de notification d'une violation à la CNDP. Les plans de
+réponse (`docs/plans-reponse.md`) recommandent quand même d'en informer la CNDP et les patients
+concernés, sur décision du responsable du traitement.
 
 ## Sanctions encourues (rappel pour le rapport)
 | Manquement | Article | Peine |

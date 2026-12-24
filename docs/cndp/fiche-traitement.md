@@ -47,7 +47,7 @@ les connexions réussies ordinaires sont des alertes « informatives », sans ac
 |---|---|---|
 | Alertes et incidents **traités** | **180 jours**, puis suppression automatique (`cabinetshield-retention.timer`, chaque nuit) | Une intrusion est souvent découverte des semaines après son début : six mois permettent de remonter à son origine et de comparer avec un nouvel incident. Au-delà, l'intérêt pour la sécurité ne justifie plus de garder les connexions du personnel. |
 | Alertes **non traitées** | Jusqu'à leur traitement | Les supprimer ferait disparaître une attaque non examinée ; l'outil les compte et le signale. |
-| Journal d'audit | **À fixer par le cabinet** (proposition : 3 ans) | Il prouve qui a traité quelle alerte ; il ne contient pas de données de patients. Il n'est aujourd'hui jamais purgé : point ouvert, voir la liste de contrôle. |
+| Journal d'audit | **3 ans** (`CS_JOURNAL_JOURS`, à valider par le cabinet), puis suppression automatique | Il prouve qui a traité quelle alerte, au-delà de la vie des alertes. Il ne contient pas de données de patients, mais des données du personnel (comptes, adresses IP) : il lui faut donc une durée définie. |
 
 ## 5. Destinataires
 - Le personnel habilité du cabinet (interface, par tunnel SSH, avec un jeton).
