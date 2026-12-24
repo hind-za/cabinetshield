@@ -1,0 +1,164 @@
+{
+  "contacts": [
+    "Prestataire informatique (astreinte)",
+    "Responsable du traitement des données (souvent le médecin titulaire)",
+    "Éditeur du logiciel médical / du PACS",
+    "Assureur (si contrat cyber)"
+  ],
+  "plans": {
+    "ransomware": {
+      "titre": "Rançongiciel",
+      "quand": "fichier appât touché, fichiers patients modifiés ou supprimés en masse, fichiers devenus illisibles, message de rançon, service de sécurité arrêté",
+      "actions": [
+        {
+          "minute": 0,
+          "action": "Débrancher le câble réseau ou couper le Wi-Fi de l'appareil indiqué, sans l'éteindre. S'il y a un doute sur l'appareil, débrancher la box Internet.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 1,
+          "action": "Débrancher aussi les disques de sauvegarde USB branchés, pour les protéger.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 2,
+          "action": "Prévenir tout le cabinet : ne plus ouvrir de fichier, ne pas brancher de clé USB.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 3,
+          "action": "Photographier l'écran (message de rançon, alerte CabinetShield) avec un téléphone.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 5,
+          "action": "Appeler le prestataire : nom de l'appareil, heure de l'alerte, ce qui est affiché.",
+          "qui": "Responsable du cabinet"
+        },
+        {
+          "minute": 10,
+          "action": "Prévenir le responsable du traitement : des données de santé sont peut-être touchées.",
+          "qui": "Responsable du cabinet"
+        },
+        {
+          "minute": 15,
+          "action": "Passer en mode dégradé : agenda et dossiers sur papier, reporter ce qui peut l'être.",
+          "qui": "Tout le cabinet"
+        }
+      ],
+      "a_ne_pas_faire": [
+        "Ne pas payer la rançon et ne pas contacter les auteurs : rien ne garantit la restitution, et cela finance la prochaine attaque.",
+        "Ne pas éteindre ni redémarrer l'appareil, ne pas lancer d'antivirus « pour voir ».",
+        "Ne pas restaurer une sauvegarde soi-même : elle est peut-être déjà chiffrée, ou la restauration réinfecterait le cabinet. C'est au prestataire de vérifier qu'elle est saine."
+      ],
+      "ensuite": "Identifier le point d'entrée, nettoyer ou réinstaller, restaurer depuis une sauvegarde vérifiée, changer les mots de passe. Envisager une plainte (police judiciaire) et un signalement au CERT national, maCERT (DGSSI)."
+    },
+    "exfiltration": {
+      "titre": "Fuite de données médicales",
+      "quand": "images médicales (DICOM) ou messages de santé (HL7) envoyés vers l'extérieur, gros volume sortant, serveur d'images (PACS) joignable depuis Internet, fichier appât ouvert",
+      "actions": [
+        {
+          "minute": 0,
+          "action": "Vérifier : un envoi était-il prévu (radiologue, laboratoire, hébergeur, sauvegarde en ligne) ? Si oui, noter qui l'a confirmé ; l'alerte peut être passée en « traitée ».",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 2,
+          "action": "Sinon, débrancher l'appareil émetteur du réseau, sans l'éteindre.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 4,
+          "action": "Si l'alerte dit « contacté depuis Internet » (PACS exposé) : demander au prestataire de fermer les ports 104 et 11112 sur la box ou le pare-feu.",
+          "qui": "Prestataire, par téléphone"
+        },
+        {
+          "minute": 6,
+          "action": "Noter : appareil, destination (adresse affichée), heure, volume.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 8,
+          "action": "Appeler le prestataire.",
+          "qui": "Responsable du cabinet"
+        },
+        {
+          "minute": 10,
+          "action": "Prévenir le responsable du traitement : c'est lui qui répond, au titre de la loi 09-08, de la sécurité des données des patients.",
+          "qui": "Responsable du cabinet"
+        }
+      ],
+      "a_ne_pas_faire": [
+        "Ne pas supprimer les fichiers concernés « pour limiter les dégâts » : ce sont des preuves.",
+        "Ne pas prévenir les patients avant d'avoir établi les faits avec le prestataire."
+      ],
+      "ensuite": "Établir quelles données sont sorties et vers où. La loi 09-08 n'impose pas de notification d'une fuite à la CNDP dans un délai donné, mais le responsable du traitement doit assurer la sécurité des données (art. 23) et la négligence qui facilite une divulgation est sanctionnée (art. 61). Informer la CNDP et les patients concernés est donc recommandé, à décider avec le responsable du traitement."
+    },
+    "acces_distant": {
+      "titre": "Prise de contrôle à distance",
+      "quand": "bureau à distance (RDP) ou SSH contacté depuis Internet, mots de passe essayés en masse, connexion réussie après des échecs, nouvelle clé SSH, nouveau compte, tâche planifiée ou fichier système modifié, tentative de devenir administrateur",
+      "actions": [
+        {
+          "minute": 0,
+          "action": "Vérifier : le prestataire intervenait-il à distance à ce moment-là ? Si oui, noter son nom ; l'alerte peut être passée en « traitée ».",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 2,
+          "action": "Si une connexion a réussi (alerte « Connexion SSH réussie après de nombreux échecs », « Nouvelle clé SSH », « Nouveau compte ») et que personne ne l'explique : débrancher l'appareil du réseau, sans l'éteindre.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 4,
+          "action": "Si ce ne sont que des tentatives depuis Internet : l'appareil peut rester branché ; noter l'adresse source.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 6,
+          "action": "Appeler le prestataire : faire fermer le port concerné (3389 bureau à distance, 22 SSH) ou le placer derrière un VPN.",
+          "qui": "Responsable du cabinet"
+        },
+        {
+          "minute": 10,
+          "action": "Changer le mot de passe du compte visé depuis un autre appareil sain, s'il a pu être deviné.",
+          "qui": "Prestataire ou utilisateur du compte"
+        }
+      ],
+      "a_ne_pas_faire": [
+        "Ne pas supprimer soi-même le compte ou la clé suspects : le prestataire doit d'abord voir ce qu'ils ont permis de faire.",
+        "Ne pas réutiliser l'ancien mot de passe, ni un mot de passe utilisé ailleurs."
+      ],
+      "ensuite": "Vérifier les comptes, les clés SSH et les tâches planifiées de l'appareil ; généraliser des mots de passe longs ; n'ouvrir aucun accès à distance sans VPN."
+    },
+    "reconnaissance": {
+      "titre": "Repérage du réseau",
+      "quand": "balayage de ports, pings nombreux",
+      "actions": [
+        {
+          "minute": 0,
+          "action": "Vérifier : le prestataire faisait-il un inventaire ou une maintenance ? Si oui, passer l'alerte en « traitée ».",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 3,
+          "action": "Sinon, identifier l'appareil source (son adresse est affichée) : est-ce un appareil du cabinet ?",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 5,
+          "action": "Appareil inconnu (adresse jamais vue, appareil d'un visiteur) : le débrancher ou couper le Wi-Fi invités.",
+          "qui": "La personne devant l'écran"
+        },
+        {
+          "minute": 8,
+          "action": "Prévenir le prestataire dans la journée, et surveiller l'interface : un autre incident sur le même appareil serait un mauvais signe.",
+          "qui": "Responsable du cabinet"
+        }
+      ],
+      "a_ne_pas_faire": [
+        "Ne pas ignorer un repérage répété venant d'un poste du cabinet : il peut être déjà infecté et chercher où se propager."
+      ],
+      "ensuite": "Séparer le Wi-Fi des visiteurs du réseau du cabinet, tenir à jour la liste des appareils (la page « Appareils » montre ceux qui ont une alerte ouverte)."
+    }
+  }
+}

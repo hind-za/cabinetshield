@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>CabinetShield, alertes réseau</title>
+  <title>CabinetShield</title>
   <link rel="stylesheet" href="/ui/style.css">
   <script src="/ui/app.js" defer></script>
+  <script src="/ui/incidents.js" defer></script>
+  <script src="/ui/pages.js" defer></script>
 </head>
 <body>
-  <a class="saut" href="#liste">Aller à la liste des alertes</a>
+  <a id="saut" class="saut" href="#contenu">Aller au contenu</a>
 
   <!-- Écran de connexion : le jeton est demandé une seule fois par onglet -->
   <main id="connexion" class="connexion" hidden>
     <form id="form-connexion" class="connexion-carte" autocomplete="off">
       <h1>CabinetShield</h1>
-      <p class="connexion-texte">Entrez le jeton d'accès de l'appareil pour voir les alertes.</p>
+      <p class="connexion-texte">Entrez le jeton d'accès de l'appareil pour voir les incidents et les alertes.</p>
       <label for="jeton">Jeton d'accès</label>
       <input id="jeton" name="jeton" type="password" required autocomplete="off" spellcheck="false">
       <p id="erreur-connexion" class="erreur" role="alert" hidden></p>
@@ -27,12 +29,98 @@
     <header class="entete">
       <div class="entete-marque">CabinetShield</div>
       <div id="capteur" class="capteur" role="status"></div>
+      <div id="journal" class="journal" role="status"></div>
       <button id="deconnexion" class="bouton bouton-discret" type="button">Se déconnecter</button>
     </header>
 
-    <main class="page">
+    <nav class="onglets" aria-label="Pages">
+      <a href="#incidents" data-vue="incidents">Incidents</a>
+      <a href="#alertes" data-vue="alertes">Alertes</a>
+      <a href="#appareils" data-vue="appareils">Appareils</a>
+      <a href="#couverture" data-vue="couverture">Couverture</a>
+      <a href="#rapport" data-vue="rapport">Rapport</a>
+    </nav>
+
+    <main id="contenu" class="page" tabindex="-1">
+      <p id="erreur-page" class="erreur" role="alert" hidden></p>
+
+      <!-- Incidents : une histoire d'attaque par appareil -->
+      <div class="vue" data-vue="incidents" hidden>
+        <section class="resume" aria-labelledby="titre-incidents">
+          <h1 id="titre-incidents" class="phrase" tabindex="-1">Incidents</h1>
+          <p id="sous-incidents" class="sous-phrase"></p>
+        </section>
+        <section aria-labelledby="titre-liste-incidents">
+          <div class="barre-filtres">
+            <h2 id="titre-liste-incidents">Incidents</h2>
+            <div class="statuts" role="group" aria-label="Filtrer par statut" id="filtre-incidents"></div>
+            <label class="filtre-gravite">
+              <span>Trier par</span>
+              <select id="tri-incidents">
+                <option value="score">Score de risque</option>
+                <option value="recent">Date</option>
+              </select>
+            </label>
+          </div>
+          <button id="retirer-appareil" class="bouton filtre-actif" type="button" hidden></button>
+          <ol id="liste-incidents" class="liste"></ol>
+          <p id="vide-incidents" class="vide" hidden></p>
+          <nav class="pagination" aria-label="Pagination des incidents">
+            <button id="incidents-precedent" class="bouton" type="button">Page précédente</button>
+            <span id="incidents-position"></span>
+            <button id="incidents-suivant" class="bouton" type="button">Page suivante</button>
+          </nav>
+        </section>
+      </div>
+
+      <!-- Un incident -->
+      <div class="vue" data-vue="incident" hidden>
+        <a class="retour-liste" href="#incidents">Retour aux incidents</a>
+        <article id="incident" class="incident"></article>
+      </div>
+
+      <!-- Appareils et capteurs -->
+      <div class="vue" data-vue="appareils" hidden>
+        <section class="resume">
+          <h1 class="phrase" tabindex="-1">Appareils</h1>
+          <p class="sous-phrase">Le score d'un appareil est celui de son incident ouvert le plus
+            grave, de 0 (rien) à 100. Seuls les appareils qui ont une alerte ouverte apparaissent.</p>
+        </section>
+        <div id="appareils"></div>
+        <section>
+          <h2>Capteurs</h2>
+          <ul id="capteurs" class="capteurs"></ul>
+        </section>
+      </div>
+
+      <!-- Ce que CabinetShield détecte et ne détecte pas -->
+      <div class="vue" data-vue="couverture" hidden>
+        <section class="resume">
+          <h1 class="phrase" tabindex="-1">Ce que CabinetShield détecte, et ce qu'il ne voit pas</h1>
+          <p id="sous-couverture" class="sous-phrase"></p>
+        </section>
+        <div id="couverture" class="couverture"></div>
+      </div>
+
+      <!-- Rapport mensuel imprimable -->
+      <div class="vue" data-vue="rapport" hidden>
+        <section class="resume sans-impression">
+          <h1 class="phrase" tabindex="-1">Rapport mensuel</h1>
+          <p class="sous-phrase">Pour l'enregistrer en PDF, choisissez « Enregistrer au format PDF »
+            comme imprimante.</p>
+          <div class="rapport-options">
+            <label>Mois <select id="rapport-mois"></select></label>
+            <label>Nom du cabinet <input id="rapport-cabinet" type="text" maxlength="80" autocomplete="off"></label>
+            <button id="rapport-imprimer" class="bouton bouton-principal" type="button" disabled>Imprimer</button>
+          </div>
+        </section>
+        <article id="rapport" class="rapport"></article>
+      </div>
+
+      <!-- Alertes -->
+      <div class="vue" data-vue="alertes" hidden>
       <section class="resume" aria-labelledby="titre-resume">
-        <h1 id="titre-resume" class="phrase"></h1>
+        <h1 id="titre-resume" class="phrase" tabindex="-1"></h1>
         <p id="sous-phrase" class="sous-phrase"></p>
         <ul id="repartition" class="repartition" aria-label="Répartition par gravité"></ul>
       </section>
@@ -51,11 +139,18 @@
               <option value="informatif">Information</option>
             </select>
           </label>
+          <label class="filtre-gravite">
+            <span>Vue par</span>
+            <select id="filtre-source">
+              <option value="">Tous les capteurs</option>
+              <option value="reseau">Le réseau</option>
+              <option value="endpoint">Les postes</option>
+            </select>
+          </label>
         </div>
 
-        <ol id="liste" class="liste" aria-live="polite"></ol>
+        <ol id="liste" class="liste"></ol>
         <p id="vide" class="vide" hidden></p>
-        <p id="erreur-liste" class="erreur" role="alert" hidden></p>
 
         <nav class="pagination" aria-label="Pagination">
           <button id="precedent" class="bouton" type="button">Page précédente</button>
@@ -63,6 +158,7 @@
           <button id="suivant" class="bouton" type="button">Page suivante</button>
         </nav>
       </section>
+      </div>
     </main>
 
     <!-- Détail d'une alerte -->
@@ -71,6 +167,8 @@
       <button id="fermer-detail" class="bouton bouton-discret fermer" type="button">Fermer</button>
       <div id="detail-gravite" class="etiquette"></div>
       <h2 id="detail-titre" class="detail-titre"></h2>
+      <p id="detail-contexte" class="detail-contexte"></p>
+      <a id="detail-incident" class="lien-incident" hidden>Voir l'incident complet</a>
 
       <section>
         <h3>Ce qui s'est passé</h3>

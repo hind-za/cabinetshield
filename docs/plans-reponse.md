@@ -67,7 +67,7 @@ volume sortant, serveur d'images (PACS) joignable depuis Internet, fichier appâ
 | 0 | **Vérifier** : un envoi était-il prévu (radiologue, laboratoire, hébergeur, sauvegarde en ligne) ? Si oui, noter qui l'a confirmé ; l'alerte peut être passée en « traitée ». | La personne devant l'écran |
 | 2 | Sinon, **débrancher l'appareil émetteur du réseau, sans l'éteindre**. | Idem |
 | 4 | Si l'alerte dit « contacté depuis Internet » (PACS exposé) : demander au prestataire de **fermer les ports 104 et 11112** sur la box ou le pare-feu. | Prestataire, par téléphone |
-| 6 | **Noter** : appareil, destination (adresse affichée), heure, volume. | Idem |
+| 6 | **Noter** : appareil, destination (adresse affichée), heure, volume. | La personne devant l'écran |
 | 8 | **Appeler le prestataire.** | Responsable du cabinet |
 | 10 | **Prévenir le responsable du traitement** : c'est lui qui répond, au titre de la loi 09-08, de la sécurité des données des patients. | Responsable du cabinet |
 
@@ -123,12 +123,13 @@ précède souvent une attaque, mais c'est aussi le travail normal d'un outil d'i
 être déjà infecté et chercher où se propager.
 
 **Ensuite** : séparer le Wi-Fi des visiteurs du réseau du cabinet, tenir à jour la liste des
-appareils (le prestataire peut la renseigner dans l'interface).
+appareils (la page « Appareils » montre ceux qui ont une alerte ouverte).
 
 ---
 
 ## Pour l'interface (tâche B8)
 Pour chaque scénario : un titre, le tableau « minute / action / qui », la liste « à ne pas
 faire », le paragraphe « ensuite ». Afficher en tête les deux premières actions en gros
-caractères, et le bouton « imprimer le plan ». Les textes seront copiés dans
-`web/plans-reponse.json` (clés = noms de scénario) lors de la semaine 6.
+caractères, et le bouton « imprimer le plan ». Les textes sont copiés dans
+`web/plans-reponse.json` par `python3 scripts/generer-plans.py` : corriger un plan se fait ici,
+puis on relance le script (un test vérifie que les deux fichiers correspondent).
