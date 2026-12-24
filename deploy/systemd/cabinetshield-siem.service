@@ -1,0 +1,44 @@
+[Unit]
+Description=CabinetShield - export des alertes et incidents vers le SIEM (CEF sur syslog)
+Documentation=file:///opt/cabinetshield/docs/siem.md
+After=network-online.target cabinetshield-collecteur.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cabinetshield-svc
+Group=cabinetshield-svc
+WorkingDirectory=/opt/cabinetshield
+EnvironmentFile=/etc/cabinetshield/environnement
+# Destination dans CS_SIEM (ex. tcp://192.168.1.50:514) ; vide : le service refuse de démarrer.
+ExecStart=/usr/bin/python3 -m siem --db ${CS_DB}
+Restart=on-failure
+RestartSec=10
+MemoryMax=64M
+# Seul service CabinetShield qui a le réseau : il ne lit la base qu'en lecture seule et
+# l'installeur le limite à l'adresse du SIEM (IPAddressAllow, si CS_SIEM est une adresse IP).
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cabinetshield
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

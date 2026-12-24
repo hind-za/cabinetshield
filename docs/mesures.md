@@ -35,14 +35,30 @@ modifications en masse ×15) au lieu de plusieurs centaines ; base de 4,4 Mo.
   **9 % d'un cœur** sous une charge extrême. Les plafonds systemd (`MemoryMax` 128/128/192 Mo)
   laissent une marge de 3 à 7 fois la consommation mesurée.
 - Mémoire disponible sur la VM pendant la charge : 7 458 Mo.
-- **Suricata en écoute réelle consomme davantage** qu'en lecture de pcap (tampons de capture
-  af-packet, tables de flux) : à mesurer sur le service (voir ci-dessous), c'est le chiffre
-  qui manque pour conclure sur les 8 Go.
+- Suricata en écoute réelle consomme un peu plus qu'en lecture de pcap (82 Mo contre 72 Mo :
+  tampons de capture af-packet, tables de flux) : voir la mesure sur l'installation réelle.
 
-## Mesure de Suricata en direct (demande sudo)
-    sudo systemctl start suricata
-    sleep 120
-    sudo python3 scripts/mesurer-ressources.py --services --duree 300 --etiquette direct
+## Installation réelle, Suricata en écoute (16/12/2026)
+Après `sudo ./scripts/installer.sh --demo` : services systemd sous le compte `cabinetshield-svc`,
+Suricata 7.0.10 en écoute af-packet sur `dummy0` (4 fils de traitement), auditd actif.
+Mesure sans root, par `/proc` : `python3 scripts/mesurer-ressources.py --services --duree 60`.
 
-À reporter ici : RSS moyen et pic de Suricata, au repos puis pendant un `nmap` depuis une
-autre machine.
+| Processus | Au repos : RAM | Au repos : CPU | Pendant le test : RAM | Pendant le test : CPU |
+|---|---|---|---|---|
+| Suricata (écoute réelle) | 82,3 Mo | 3,18 % | 82,3 Mo | 3,07 % |
+| Collecteur + corrélation | 23,2 Mo | 0,23 % | 23,2 Mo | 0,25 % |
+| API + interface | 37,8 Mo | 0,05 % | 37,7 Mo | 1,26 % |
+| Agent endpoint | 24,8 Mo | 0,18 % | 24,8 Mo | 0,20 % |
+| **Total** | **168,1 Mo** | **3,64 %** | **168,0 Mo** | **4,78 %** |
+
+« Pendant le test » : `scripts/tester-installation.py` rejouait les 13 scénarios réseau sur
+`dummy0` et interrogeait l'API en continu.
+
+## Conclusion
+**Toute la chaîne installée (Suricata compris) occupe 168 Mo, soit 2,1 % des 8 Go de la VM,
+et moins de 5 % d'un cœur** (la VM en a 4). Mémoire encore disponible : 7 402 Mo. La contrainte
+« une VM, 8 Go » est respectée avec une très large marge.
+
+Limite honnête : le débit d'un vrai cabinet n'a pas été mesuré (pas de port miroir sur la VM).
+Suricata consomme surtout en fonction du trafic ; sa mémoire reste bornée par ses tables de
+flux et ses tampons de capture, réglables dans `suricata.yaml`.

@@ -41,8 +41,8 @@ Migration automatique et sans perte d'une base v1 au démarrage du collecteur.
 - `admin_log` + `acteur`, `empreinte_prec`, `empreinte` (journal chaîné, en ajout seul).
 
 ## 5. Champs ajoutés aux routes existantes
-- `GET /api/alerts` : chaque alerte a en plus `titre, source, appareil, scenario, mitre_id,
-  incident_id`. Nouveaux filtres : `source`, `scenario`, `incident`.
+- `GET /api/alerts` : chaque alerte a en plus `signature_id, titre, source, appareil, scenario,
+  mitre_id, incident_id`. Nouveaux filtres : `source`, `scenario`, `incident`.
 - `GET /api/alerts/{id}` : en plus `details` (objet JSON ou null), `mitre_nom`, `tactique_libelle`.
 - `GET /api/summary` : en plus `incidents_ouverts`, `score_max`.
 - `GET /api/sensors/status` : en plus `capteurs` (liste, réseau compris). L'état « erreur » ne dure
@@ -119,6 +119,9 @@ empreinte`, des plus récentes aux plus anciennes.
     python3 scripts/creer-base-demo.py --db /tmp/demo.db
     CS_TOKEN=jeton-de-demonstration-uniquement-0123456789 CS_ANCRES=/tmp/demo.db.ancres \
         python3 -m api --db /tmp/demo.db
+
+Sur une machine où CabinetShield est **installé**, préfixer les deux commandes par
+`CS_CLE_JOURNAL=` (vide) : la vraie clé du journal est réservée au service.
 
 Un cabinet fictif et quatre histoires, produites par le vrai code (collecteur, agent,
 corrélation, API) : repérage par un appareil inconnu (traité, il y a 2 jours), prise de

@@ -1,6 +1,7 @@
 """Corrélation des alertes en incidents et score de risque (collector/correlation.py)."""
 import json
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
+os.environ["CS_CLE_JOURNAL"] = ""   # isolation : jamais la clé de la machine (mode sans_cle)
 
 from collector import stockage  # noqa: E402
 from collector.correlation import Correlateur, calculer_score, gravite_du_score  # noqa: E402

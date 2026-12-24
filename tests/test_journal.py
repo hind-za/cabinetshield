@@ -1,6 +1,7 @@
 """Journal d'audit inviolable et migration du schéma (commun/journal.py, commun/base.py)."""
 import shutil
 import sqlite3
+import os
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
+os.environ["CS_CLE_JOURNAL"] = ""   # isolation : jamais la clé de la machine (mode sans_cle)
 
 from commun import base as cbase  # noqa: E402
 from commun import journal  # noqa: E402
@@ -181,6 +183,18 @@ class TestChainage(BaseJournal):
         autre.close()
         r = self.verifier()
         self.assertEqual((r["integre"], r["lignes"]), (True, 20))
+
+    @unittest.skipIf(not hasattr(os, "geteuid") or os.geteuid() == 0, "Linux, hors root")
+    def test_cle_illisible_bloque_avec_un_message_clair(self):
+        f = self.dossier / "cle"
+        f.write_text("x" * 40)
+        f.chmod(0)
+        with self.assertRaisesRegex(PermissionError, "CS_CLE_JOURNAL="):
+            journal.charger_cle(f)
+
+    def test_variable_vide_force_le_mode_sans_cle(self):
+        os.environ["CS_CLE_JOURNAL"] = ""
+        self.assertEqual(journal.charger_cle()[1], "sans_cle")
 
     def test_cle_trop_courte_refusee(self):
         f = self.dossier / "cle"

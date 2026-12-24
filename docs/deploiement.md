@@ -16,7 +16,9 @@ Depuis le dépôt cloné sur la VM :
 | `--desinstaller` | retire les services ; garde données et clés (à supprimer à la main) |
 
 Ce que fait le script, dans l'ordre : paquets Debian (suricata, python3-flask, auditd) ;
-utilisateur système `cabinetshield` ; code dans `/opt/cabinetshield` ; secrets dans
+compte système dédié `cabinetshield-svc` (sans mot de passe ni connexion ; le script
+refuse de réutiliser un compte humain) ; interface de capture `dummy0` recréée à chaque
+démarrage avant Suricata (VM du projet) ; code dans `/opt/cabinetshield` ; secrets dans
 `/etc/cabinetshield` (jeton de l'API et clé du journal, 32 octets aléatoires, mode 0640) ;
 base et ancres dans `/var/lib/cabinetshield` (`chattr +a` sur `ancres.log`) ; règles Suricata
 validées par `suricata -T` avant d'être activées ; règles auditd ; services systemd.
@@ -29,6 +31,7 @@ validées par `suricata -T` avant d'être activées ; règles auditd ; services 
 | `cabinetshield-endpoint` | agent (fichiers, authentifications) | 192 Mo |
 | `cabinetshield-ancre.timer` | ancre du journal, toutes les heures | |
 | `cabinetshield-retention.timer` | purge des alertes traitées de plus de 180 jours, 03:30 | |
+| `cabinetshield-siem` (facultatif) | export CEF/syslog vers un SIEM, si `CS_SIEM` est renseigné (`docs/siem.md`) | 64 Mo |
 
 Durcissement systemd (score `systemd-analyze security` : collecteur 1.0, agent 1.5, API 1.7,
 « OK ») : `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp`, `ProtectKernel*`,

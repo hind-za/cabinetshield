@@ -3,8 +3,8 @@ Description=CabinetShield - application de la duree de conservation
 
 [Service]
 Type=oneshot
-User=cabinetshield
-Group=cabinetshield
+User=cabinetshield-svc
+Group=cabinetshield-svc
 WorkingDirectory=/opt/cabinetshield
 EnvironmentFile=/etc/cabinetshield/environnement
 ExecStart=/usr/bin/python3 -m outils --db ${CS_DB} purger --jours ${CS_CONSERVATION_JOURS}

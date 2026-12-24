@@ -41,7 +41,14 @@ def charger_cle(chemin=None):
         chemin = CLE_PAR_DEFAUT
     if not chemin:
         return _CLE_PUBLIQUE, "sans_cle"
-    cle = Path(chemin).read_bytes().strip()
+    try:
+        cle = Path(chemin).read_bytes().strip()
+    except PermissionError:
+        # Volontairement bloquant : écrire sans la clé produirait des lignes invérifiables.
+        raise PermissionError(
+            f"clé du journal illisible ({chemin}). Sur un appareil installé, passer par "
+            "« sudo cabinetshield-outils … » ; pour une base de test, lancer avec "
+            "CS_CLE_JOURNAL= (vide, mode sans clé).") from None
     if len(cle) < 32:
         raise ValueError(f"clé du journal trop courte dans {chemin} (32 caractères minimum)")
     return cle, "hmac"
