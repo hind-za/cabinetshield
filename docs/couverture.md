@@ -44,7 +44,7 @@ Un logiciel malveillant se propage sur le réseau (souvent par le partage de fic
 | Étape | Technique | Détection | Source | Gravité |
 |---|---|---|---|---|
 | Accès initial (TA0001) | T1190 Exploitation d'une application exposée | 1000010 Partage de fichiers Windows (SMB) contacté depuis Internet | reseau | eleve |
-| Découverte du réseau (TA0007) | T1046 Découverte de services réseau | 1000011 Un appareil contacte le partage de fichiers de nombreux appareils | reseau | eleve |
+| Découverte du réseau (TA0007) | T1046 Découverte de services réseau | 1000011 Recherche de partages de fichiers sur de nombreux appareils | reseau | eleve |
 | Propagation à d'autres appareils (TA0008) | T1210 Exploitation de services distants | 1000012 Ancien protocole de partage SMBv1 encore actif | reseau | moyen |
 | Propagation à d'autres appareils (TA0008) | T1021.001 Services distants : bureau à distance (RDP) | 1000015 Bureau à distance entre deux appareils du cabinet | reseau | faible |
 | Neutralisation des défenses (TA0112) | T1685 Désactivation ou modification des outils de sécurité | 9000017 Service de sécurité arrêté | endpoint | eleve |

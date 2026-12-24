@@ -25,14 +25,16 @@ PAR_CATEGORIE = {
             "Un appareil a cherché à obtenir des informations sur le réseau. "
             "Cela peut précéder une tentative d'intrusion, sans que ce soit prouvé."
         ),
-        "action": "Vérifiez si cet appareil est légitime.",
+        "action": "Notez l'adresse de l'appareil source et demandez à votre prestataire "
+                  "si elle est connue.",
     },
     "Attempted Reconnaissance": {
         "explication": (
             "Un appareil a exploré le réseau (recherche de services ouverts). "
             "Cela peut être un outil d'inventaire légitime ou un repérage."
         ),
-        "action": "Vérifiez si cet appareil est légitime.",
+        "action": "Notez l'adresse de l'appareil source et demandez à votre prestataire "
+                  "si elle est connue.",
     },
     "Detection of a Network Scan": {
         "explication": "Un appareil a balayé plusieurs adresses ou ports du réseau.",

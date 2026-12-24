@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS etat_interne (
 
 -- v2 : référence d'intégrité des fichiers surveillés par l'agent endpoint
 CREATE TABLE IF NOT EXISTS fim_reference (
-    chemin   TEXT PRIMARY KEY,
+    chemin   TEXT PRIMARY KEY,  -- fichier patient : 'h:' + HMAC du chemin (jamais en clair)
     groupe   TEXT NOT NULL,     -- patients | appats | systeme | cles_ssh
     sha256   TEXT,
     taille   INTEGER,

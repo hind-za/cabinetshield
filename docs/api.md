@@ -17,7 +17,13 @@ Sans jeton. 200 si l'API lit la base, sinon 503.
 ## GET /api/alerts  (200, 400, 401)
 Paramètres : page (défaut 1), page_size (défaut 20, max 100), gravite, statut,
 depuis, jusqua (dates ISO), et en v2 source (reseau|endpoint), scenario, incident.
+Droit d'accès (loi 09-08, art. 7) : `ip` (source, destination ou appareil) et `compte` (compte
+cité dans les détails : `compte`, `utilisateur`, `compte_effectif`, `en_tant_que`). Chaque
+recherche par `ip` ou `compte` est écrite dans le journal d'audit (`recherche_personne`).
 Tri : derniere_vue décroissant.
+
+    GET /api/alerts?ip=192.168.1.45
+    GET /api/alerts?compte=secretariat
 
     {"page": 1, "page_size": 20, "total": 3,
      "alertes": [
@@ -31,8 +37,8 @@ Tri : derniere_vue décroissant.
 Tous les champs de la table alerts, notamment :
 
     {"id": 2, "gravite": "moyen", "gravite_suricata": 2, "confiance": "elevee",
-     "explication": "Un appareil a tenté de nombreuses connexions SSH en peu de temps. Cela peut indiquer une recherche d'accès non autorisé.",
-     "action_recommandee": "Vérifiez si cet appareil est légitime.",
+     "explication": "Un appareil a essayé de très nombreuses fois de se connecter en SSH (outil d'administration à distance) en peu de temps. ...",
+     "action_recommandee": "Notez l'adresse de l'appareil source. ...",
      "statut": "a_examiner", "compteur": 2, "...": "..."}
 
 ## GET /api/summary  (200, 401)

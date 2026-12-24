@@ -8,8 +8,10 @@ Sécurité :
 - chaque action d'écriture est inscrite dans le journal d'audit chaîné (commun/journal.py).
 """
 import hmac
+import ipaddress
 import json
 import os
+import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -88,6 +90,26 @@ def entier_borne(texte, nom, defaut, minimum, maximum):
 def valeur_parmi(texte, nom, valeurs):
     if texte not in valeurs:
         raise ErreurAPI(400, "parametre_invalide", f"'{nom}' doit valoir " + "|".join(valeurs))
+    return texte
+
+
+_COMPTE = re.compile(r"[A-Za-z0-9._@-]{1,64}")
+# Champs de details (JSON) où l'agent écrit un nom de compte : authentification (compte),
+# attribution auditd (utilisateur = compte de connexion d'origine, compte_effectif).
+CHAMPS_COMPTE = ("compte", "utilisateur", "compte_effectif", "en_tant_que")
+
+
+def adresse_ip(texte, nom):
+    try:
+        return str(ipaddress.ip_address(texte.strip()))
+    except ValueError:
+        raise ErreurAPI(400, "parametre_invalide", f"'{nom}' doit être une adresse IP")
+
+
+def nom_compte(texte, nom):
+    if not _COMPTE.fullmatch(texte or ""):
+        raise ErreurAPI(400, "parametre_invalide",
+                        f"'{nom}' doit être un nom de compte (lettres, chiffres, . _ @ -)")
     return texte
 
 
@@ -293,8 +315,24 @@ def create_app(chemin_db, jeton, delai_indisponible=30, dossier_web=None, cle=No
         if a.get("jusqua") is not None:
             conditions.append("derniere_vue <= ?")
             params.append(date_vers_utc(a["jusqua"], "jusqua"))
+        # Droit d'accès (loi 09-08, art. 7) : toutes les alertes qui concernent une adresse
+        # ou un compte du personnel. Chaque recherche est tracée dans le journal d'audit.
+        recherche = []
+        if a.get("ip") is not None:
+            ip = adresse_ip(a["ip"], "ip")
+            conditions.append("(src_ip = ? OR dest_ip = ? OR appareil = ?)")
+            params += [ip, ip, ip]
+            recherche.append(f"ip={ip}")
+        if a.get("compte") is not None:
+            compte = nom_compte(a["compte"], "compte")
+            conditions.append("(json_valid(details) AND (" + " OR ".join(
+                f"json_extract(details, '$.{c}') = ?" for c in CHAMPS_COMPTE) + "))")
+            params += [compte] * len(CHAMPS_COMPTE)
+            recherche.append(f"compte={compte}")
         # Les fragments SQL ci-dessus sont des constantes ; les valeurs passent par « ? ».
         where = (" WHERE " + " AND ".join(conditions)) if conditions else ""
+        if recherche:
+            journaliser("recherche_personne", None, " ".join(recherche))
         total = db().execute(f"SELECT COUNT(*) FROM alerts{where}", params).fetchone()[0]
         lignes = db().execute(
             f"SELECT {', '.join(CHAMPS_LISTE)} FROM alerts{where} "
@@ -458,10 +496,23 @@ def create_app(chemin_db, jeton, delai_indisponible=30, dossier_web=None, cle=No
     @app.get("/api/journal")
     def lire_journal():
         page, taille = pagination()
-        total = db().execute("SELECT COUNT(*) FROM admin_log").fetchone()[0]
+        a = request.args
+        where, params = "", []
+        if a.get("contient") is not None:
+            # ex. une adresse IP ou un compte, pour une demande d'accès (tracée elle aussi)
+            texte = a["contient"].strip()
+            if not 1 <= len(texte) <= 64:
+                raise ErreurAPI(400, "parametre_invalide",
+                                "'contient' doit faire entre 1 et 64 caractères")
+            motif = texte.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            where, params = " WHERE detail LIKE ? ESCAPE '\\'", [f"%{motif}%"]
+        total = db().execute(f"SELECT COUNT(*) FROM admin_log{where}", params).fetchone()[0]
         lignes = db().execute(
-            "SELECT id, horodatage, acteur, action, alerte_id, detail, empreinte FROM admin_log "
-            "ORDER BY id DESC LIMIT ? OFFSET ?", (taille, (page - 1) * taille)).fetchall()
+            "SELECT id, horodatage, acteur, action, alerte_id, detail, empreinte FROM admin_log"
+            f"{where} ORDER BY id DESC LIMIT ? OFFSET ?",
+            params + [taille, (page - 1) * taille]).fetchall()
+        if where:          # tracé après la lecture : la recherche ne se trouve pas elle-même
+            journaliser("recherche_personne", None, f"journal contient={texte}")
         return jsonify({"page": page, "page_size": taille, "total": total,
                         "entrees": [dict(r) for r in lignes]})
 

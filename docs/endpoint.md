@@ -33,6 +33,11 @@ machine où il tourne, sans dépendance externe (bibliothèque standard Python 3
    écrit en clair dans la base : `dossiers/BENNANI Fatima/cr.pdf` devient
    `dossiers/[d-1a2b3c4d]/[f-9f8e7d6c].pdf` (HMAC-SHA-256 avec la clé du journal, tronqué).
    Le prestataire retrouve le fichier sur la machine : `cabinetshield-outils retrouver f-9f8e7d6c`.
+   La table de référence de l'agent (`fim_reference`) ne garde pas non plus le chemin : seulement
+   `h:` + le HMAC-SHA-256 complet du chemin. Une base créée avant ce changement est convertie au
+   démarrage suivant (ligne `reference_integrite_convertie` dans le journal d'audit). Limite : un
+   fichier supprimé pendant que l'agent était arrêté n'a plus de nom connu ; l'alerte 9000009
+   porte alors sur le dossier patient surveillé, sans exemples.
 7. **Moindre privilège.** Le service tourne sous le compte système `cabinetshield-svc` avec la seule
    capacité `CAP_DAC_READ_SEARCH` (lire sans modifier), sans réseau (`PrivateNetwork=yes`),
    `/home` en lecture seule. Il ne peut ni modifier ni supprimer un fichier patient.

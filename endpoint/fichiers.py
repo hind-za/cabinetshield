@@ -10,6 +10,9 @@ Deux mécanismes complémentaires :
 Les dossiers patients sont vivants (le cabinet y enregistre des fichiers toute la journée) :
 une modification isolée n'est pas une alerte. Ce qui alerte, c'est le comportement d'un
 rançongiciel : rythme anormal, contenu devenu aléatoire, nom de rançon, fichier appât touché.
+
+Protection des données : avec masquer_noms_patients (par défaut), la table fim_reference ne
+contient aucun chemin de fichier patient en clair, seulement un HMAC (integrite.cle_reference).
 """
 import json
 import logging
@@ -86,6 +89,7 @@ class SurveillanceFichiers:
         self.inaccessibles = {}
         self.dernier_scan = 0.0
         self.rescanner = False
+        self._erreurs_scan = 0
 
     # ------------------------------------------------------------------ démarrage
     def demarrer(self):
@@ -96,6 +100,7 @@ class SurveillanceFichiers:
             log.warning("%s : passage en mode scrutation", e)
         if self.inotify:
             self._poser_surveillances()
+        self._convertir_references()
         premiere = {g for g in ("patients", "appats", "systeme", "cles_ssh")
                     if not self.conn.execute("SELECT 1 FROM fim_reference WHERE groupe = ? "
                                              "LIMIT 1", (g,)).fetchone()}
@@ -141,6 +146,39 @@ class SurveillanceFichiers:
             if os.path.isdir(os.path.dirname(k)):
                 self._surveiller(os.path.dirname(k), ino.MASQUE_ECRITURE)
 
+    def _masquer(self):
+        return bool(self.config["general"]["masquer_noms_patients"])
+
+    def _cle(self, chemin, groupe):
+        """Clé de fim_reference : HMAC du chemin pour un fichier patient, chemin sinon."""
+        if groupe == "patients" and self._masquer() and not chemin.startswith("h:"):
+            return integrite.cle_reference(chemin, self.cle)
+        return chemin
+
+    def _convertir_references(self):
+        """Références écrites avant le masquage (chemins en clair) : converties en HMAC.
+
+        Si le masquage est désactivé, les références masquées sont oubliées : les fichiers
+        seront de nouveau référencés au prochain contrôle (sans alerte de suppression).
+        """
+        with self.conn:
+            if self._masquer():
+                clairs = [r[0] for r in self.conn.execute(
+                    "SELECT chemin FROM fim_reference WHERE groupe = 'patients' "
+                    "AND chemin NOT LIKE 'h:%'")]
+                for c in clairs:
+                    self.conn.execute("UPDATE OR REPLACE fim_reference SET chemin = ? "
+                                      "WHERE chemin = ?", (self._cle(c, "patients"), c))
+                n = len(clairs)
+            else:
+                n = self.conn.execute("DELETE FROM fim_reference WHERE chemin LIKE 'h:%'"
+                                      ).rowcount
+            if n:
+                from commun.base import journaliser
+                journaliser(self.conn, "reference_integrite_convertie", None,
+                            f"{n} référence(s) de fichiers patients "
+                            + ("masquée(s)" if self._masquer() else "oubliée(s)"))
+
     # ------------------------------------------------------------------ classement
     def groupe(self, chemin):
         if chemin in self.appats:
@@ -155,7 +193,7 @@ class SurveillanceFichiers:
         return None
 
     def objet(self, chemin, groupe):
-        if groupe == "patients" and self.config["general"]["masquer_noms_patients"]:
+        if groupe == "patients" and self._masquer():
             return integrite.masquer(chemin, self.patients, self.cle)
         return chemin
 
@@ -242,13 +280,14 @@ class SurveillanceFichiers:
             return
         # Dossier patient -> dossier patient : la référence suit le fichier, sauf si la
         # destination existait déjà (enregistrement « atomique » : on compare à l'original).
-        ref_ancien = self._reference(ancien)
-        self.conn.execute("DELETE FROM fim_reference WHERE chemin = ?", (ancien,))
-        if ref_ancien is not None and self._reference(nouveau) is None:
+        ref_ancien = self._reference(ancien, "patients")
+        self.conn.execute("DELETE FROM fim_reference WHERE chemin = ?",
+                          (self._cle(ancien, "patients"),))
+        if ref_ancien is not None and self._reference(nouveau, "patients") is None:
             self.conn.execute(
                 """INSERT INTO fim_reference (chemin, groupe, sha256, taille, mtime_ns, inode,
                        mode, uid, entropie, maj_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (nouveau, ref_ancien["groupe"], ref_ancien["sha256"], ref_ancien["taille"],
+                (self._cle(nouveau, "patients"), ref_ancien["groupe"], ref_ancien["sha256"], ref_ancien["taille"],
                  ref_ancien["mtime_ns"], ref_ancien["inode"], ref_ancien["mode"],
                  ref_ancien["uid"], ref_ancien["entropie"], ref_ancien["maj_le"]))
         self._nom_suspect(nouveau, t)
@@ -273,6 +312,7 @@ class SurveillanceFichiers:
         """
         debut = time.monotonic()
         self.rescanner = False
+        self._erreurs_scan = 0
         self.cles = set(fichiers_cles_ssh(self.config))
         presents = {}
         for d in self.patients:
@@ -285,18 +325,30 @@ class SurveillanceFichiers:
             presents[k] = "cles_ssh"
         silencieux = silencieux or set()
         connus = {r[0]: r[1] for r in self.conn.execute("SELECT chemin, groupe FROM fim_reference")}
+        cles_presentes = set()
         for chemin, g in presents.items():
             if not os.path.lexists(chemin):
                 continue
+            cle = self._cle(chemin, g)
+            cles_presentes.add(cle)
             try:
                 mtime = os.lstat(chemin).st_mtime
             except OSError:
                 mtime = time.time()
-            self._controler(chemin, g, mtime, CREE if chemin not in connus else ECRIT,
+            self._controler(chemin, g, mtime, CREE if cle not in connus else ECRIT,
                             silencieux=g in silencieux)
-        for chemin, g in connus.items():
-            if chemin not in presents or not os.path.lexists(chemin):
-                self._disparu(chemin, g, SUPPRIME, time.time(), silencieux=g in silencieux)
+        for cle, g in connus.items():
+            if cle in cles_presentes:
+                continue
+            if cle.startswith("h:"):
+                # Chemin inconnu (masqué) : on ne peut pas vérifier qu'il a vraiment disparu.
+                # Si un dossier patient était illisible pendant ce contrôle, on s'abstient
+                # plutôt que d'annoncer une suppression massive qui n'a pas eu lieu.
+                if self._erreurs_scan:
+                    continue
+            elif cle in presents and os.path.lexists(cle):
+                continue
+            self._disparu(cle, g, SUPPRIME, time.time(), silencieux=g in silencieux)
         self.dernier_scan = time.monotonic()
         self.duree_dernier_scan = round(self.dernier_scan - debut, 3)
         self.nb_fichiers = len(presents)
@@ -309,8 +361,11 @@ class SurveillanceFichiers:
             if groupe == "patients":
                 self.inaccessibles[racine] = "dossier absent"
             return
-        for dossier, sous, fichiers in os.walk(
-                racine, onerror=lambda e: self.inaccessibles.__setitem__(e.filename, e.strerror)):
+        def erreur(e):
+            self.inaccessibles[e.filename] = e.strerror
+            if groupe == "patients":
+                self._erreurs_scan += 1
+        for dossier, sous, fichiers in os.walk(racine, onerror=erreur):
             sous[:] = [s for s in sous if s not in IGNORES]
             for f in fichiers:
                 c = os.path.join(dossier, f)
@@ -319,16 +374,16 @@ class SurveillanceFichiers:
                 presents[c] = "appats" if c in self.appats else groupe
 
     # ------------------------------------------------------------------ référence
-    def _reference(self, chemin):
+    def _reference(self, chemin, groupe):
         return self.conn.execute("SELECT * FROM fim_reference WHERE chemin = ?",
-                                 (chemin,)).fetchone()
+                                 (self._cle(chemin, groupe),)).fetchone()
 
     def _enregistrer_reference(self, chemin, groupe, st, sha, ent):
         self.conn.execute(
             """INSERT OR REPLACE INTO fim_reference
                (chemin, groupe, sha256, taille, mtime_ns, inode, mode, uid, entropie, maj_le)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (chemin, groupe, sha, st.st_size, st.st_mtime_ns, st.st_ino, st.st_mode, st.st_uid,
+            (self._cle(chemin, groupe), groupe, sha, st.st_size, st.st_mtime_ns, st.st_ino, st.st_mode, st.st_uid,
              ent, maintenant_utc()))
 
     def _marquer_propre_lecture(self, chemin):
@@ -363,7 +418,7 @@ class SurveillanceFichiers:
             st = os.lstat(chemin)
         except OSError:
             return
-        ref = self._reference(chemin)
+        ref = self._reference(chemin, g)
         if ref and (ref["taille"], ref["mtime_ns"], ref["inode"], ref["mode"]) == \
                 (st.st_size, st.st_mtime_ns, st.st_ino, st.st_mode):
             return                                  # rien n'a changé
@@ -427,12 +482,13 @@ class SurveillanceFichiers:
                 groupe="patients_dossier")
 
     def _disparu(self, chemin, g, nature, t, silencieux=False):
-        ref = self._reference(chemin)
+        ref = self._reference(chemin, g)
         if ref is None:
             return
-        if os.path.lexists(chemin) and nature != SUPPRIME:
+        masque = chemin.startswith("h:")          # référence masquée, vrai chemin inconnu
+        if not masque and os.path.lexists(chemin) and nature != SUPPRIME:
             return
-        self.conn.execute("DELETE FROM fim_reference WHERE chemin = ?", (chemin,))
+        self.conn.execute("DELETE FROM fim_reference WHERE chemin = ?", (self._cle(chemin, g),))
         if silencieux:
             return
         if g == "appats":
@@ -442,10 +498,14 @@ class SurveillanceFichiers:
             # par _renomme et ne passent pas ici).
             fen, sid = self.suppressions.ajouter(t, chemin), 9000009
             if fen:
-                self._alerte(sid, os.path.commonpath(fen), t, {
+                # Les suppressions vues au contrôle complet n'ont qu'un HMAC (masque) :
+                # l'alerte porte alors sur le premier dossier patient surveillé.
+                clairs = sorted(c for c in fen if not c.startswith("h:"))
+                lieu = os.path.commonpath(clairs) if clairs else self.patients[0]
+                self._alerte(sid, lieu, t, {
                     "fichiers": len(fen),
                     "fenetre_secondes": self.config["patients"]["fenetre_secondes"],
-                    "exemples": [self.objet(c, "patients") for c in sorted(fen)[:5]]},
+                    "exemples": [self.objet(c, "patients") for c in clairs[:5]]},
                     groupe="patients_dossier")
         elif g == "systeme":
             sid = 9000018 if any(_dans(chemin, c) for c in self.cron) else 9000007

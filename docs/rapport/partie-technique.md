@@ -279,8 +279,9 @@ Le prestataire peut retrouver le vrai fichier sur la machine, avec root :
 ## 9. Validation
 
 ### Tests automatiques
-**146 tests** (`python3 -m unittest discover -s tests`) : les 133 tests du socle, réussis sur
-la VM installée, et 13 tests de l'export SIEM (faux SIEM en UDP, TCP et TLS) :
+**159 tests** (`python3 -m unittest discover -s tests`) : les 133 tests du socle, réussis sur
+la VM installée, 13 tests de l'export SIEM (faux SIEM en UDP, TCP et TLS) et 13 tests de
+conformité loi 09-08 (références d'intégrité masquées, conservation du journal, droit d'accès) :
 API (authentification, pagination, validation, XSS), collecteur, corrélation, agent (dont
 inotify réel), journal d'audit (falsifications, concurrence, migration), règles Suricata
 (13 captures rejouées). Les tests forcent le mode « sans clé » du journal : ils ne dépendent pas

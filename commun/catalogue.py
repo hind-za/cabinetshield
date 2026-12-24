@@ -7,7 +7,7 @@ seule fois : titre en français, gravité, explication, action, technique MITRE 
 
 Principe rédactionnel : une alerte est un signal à vérifier, jamais la preuve d'une
 compromission. Les textes ne doivent jamais affirmer qu'une attaque est prouvée.
-Les textes sont un premier jet de l'étudiant A, à relire par l'étudiant B (docs/explications.md).
+Textes relus par l'étudiante B (docs/explications.md, tâche B1) puis reportés ici.
 
 Les identifiants ATT&CK sont ceux de la matrice Enterprise ; à confirmer sur attack.mitre.org
 avant la soutenance (voir docs/couverture.md).
@@ -118,25 +118,31 @@ SIGNATURES = {
                "Aucune action nécessaire, sauf si ces pings sont très nombreux.",
                "T1018", "decouverte", "reconnaissance", "src"),
     1000002: R("Tentatives SSH répétées", "moyen",
-               "Un appareil a tenté de nombreuses connexions SSH en peu de temps. "
-               "Cela peut indiquer une recherche d'accès non autorisé.",
-               "Vérifiez si cet appareil est légitime.",
+               "Un appareil a essayé de très nombreuses fois de se connecter en SSH "
+               "(outil d'administration à distance) en peu de temps. Cela ressemble à "
+               "quelqu'un qui essaie de deviner un mot de passe.",
+               "Notez l'adresse de l'appareil source. Si elle n'appartient pas au "
+               "cabinet ou à votre prestataire, demandez-lui de la bloquer et de "
+               "vérifier les mots de passe.",
                "T1110", "acces_identifiants", "acces_distant", "dest"),
     1000003: R("Connexion sortante vers un port de contrôle à distance", "eleve",
-               "Un appareil du réseau a tenté de se connecter vers l'extérieur sur un port "
-               "parfois utilisé par des outils de contrôle à distance. Cela peut indiquer un "
-               "poste compromis, mais ce n'est pas une preuve.",
-               "Identifiez cet appareil et vérifiez rapidement ce qu'il fait ; en cas de doute, "
-               "déconnectez-le du réseau.",
+               "Un appareil du cabinet a essayé de joindre un serveur sur Internet par "
+               "une « porte » (port réseau) souvent utilisée par les logiciels de prise "
+               "de contrôle à distance. Cela peut indiquer un poste piraté, mais ce "
+               "n'est pas une preuve.",
+               "Identifiez l'appareil et demandez à son utilisateur ce qu'il faisait. En "
+               "cas de doute, débranchez le câble réseau ou coupez le Wi-Fi, sans "
+               "l'éteindre, et prévenez votre prestataire.",
                "T1571", "commande_controle", "acces_distant", "src"),
     1000010: R("Partage de fichiers Windows (SMB) contacté depuis Internet", "eleve",
-               "Un appareil situé hors du cabinet a contacté le partage de fichiers Windows "
-               "(port 445) d'un appareil du cabinet. Ce service ne devrait jamais être "
-               "accessible depuis Internet : c'est par lui que WannaCry s'est propagé.",
+               "Un appareil situé hors du cabinet a essayé d'accéder au partage de "
+               "fichiers Windows (SMB, port 445) d'un appareil du cabinet. Ce service ne "
+               "devrait jamais être joignable depuis Internet : c'est par lui que le "
+               "rançongiciel WannaCry s'est propagé en 2017.",
                "Demandez à votre prestataire de fermer le port 445 sur la box ou le pare-feu, "
                "et vérifiez que l'appareil visé est à jour.",
                "T1190", "acces_initial", "ransomware", "dest"),
-    1000011: R("Un appareil contacte le partage de fichiers de nombreux appareils", "eleve",
+    1000011: R("Recherche de partages de fichiers sur de nombreux appareils", "eleve",
                "Un appareil du cabinet a essayé d'ouvrir le partage de fichiers Windows "
                "(port 445) de nombreux appareils en quelques secondes. C'est le comportement "
                "typique d'un rançongiciel qui cherche où se propager, ou d'un outil d'inventaire.",
@@ -144,10 +150,12 @@ SIGNATURES = {
                "réseau (câble ou Wi-Fi) sans l'éteindre et prévenez votre prestataire.",
                "T1046", "decouverte", "ransomware", "src"),
     1000012: R("Ancien protocole de partage SMBv1 encore actif", "moyen",
-               "Un appareil accepte encore SMBv1, une version obsolète du partage de fichiers "
-               "Windows, vulnérable et exploitée par WannaCry et NotPetya pour se propager.",
-               "Faites désactiver SMBv1 sur cet appareil (souvent un vieux poste ou un appareil "
-               "d'imagerie) ou isolez-le sur un réseau séparé.",
+               "Un appareil accepte encore SMBv1, une très ancienne version du partage "
+               "de fichiers Windows, connue pour ses failles et utilisée par les "
+               "rançongiciels WannaCry et NotPetya pour se propager.",
+               "Demandez à votre prestataire de désactiver SMBv1 sur cet appareil. Si "
+               "c'est un appareil d'imagerie qui ne peut pas être mis à jour, faites-le "
+               "placer sur un réseau séparé.",
                "T1210", "mouvement_lateral", "ransomware", "src", "elevee"),
     1000013: R("Bureau à distance (RDP) contacté depuis Internet", "eleve",
                "Un appareil situé hors du cabinet a tenté d'ouvrir une session de bureau à "
@@ -166,27 +174,31 @@ SIGNATURES = {
                "Un appareil du cabinet a ouvert une session de bureau à distance vers un autre "
                "appareil du cabinet. C'est normal pour la maintenance, mais c'est aussi ainsi "
                "qu'un attaquant passe d'un poste à l'autre.",
-               "Vérifiez qu'une intervention de maintenance était prévue à ce moment-là.",
+               "Vérifiez qu'une maintenance était prévue à ce moment-là. Si personne "
+               "n'intervenait, prévenez votre prestataire : un attaquant passe souvent "
+               "ainsi d'un poste à l'autre.",
                "T1021.001", "mouvement_lateral", "ransomware", "src", "moyenne"),
     1000016: R("Connexion SSH depuis Internet", "moyen",
-               "Un appareil situé hors du cabinet a tenté d'ouvrir une session SSH "
-               "(administration à distance) sur un appareil du cabinet.",
-               "Vérifiez si un accès d'administration à distance est prévu. Sinon, faites "
-               "fermer le port 22 vers l'extérieur.",
+               "Un appareil situé hors du cabinet a essayé d'ouvrir une session SSH "
+               "(outil d'administration à distance) sur un appareil du cabinet.",
+               "Demandez à votre prestataire si un accès à distance est prévu. Sinon, "
+               "faites fermer le port 22 sur la box ou le pare-feu.",
                "T1133", "acces_initial", "acces_distant", "dest"),
     1000017: R("Images médicales (DICOM) envoyées vers l'extérieur", "eleve",
                "Un appareil du cabinet a ouvert une connexion vers un serveur externe sur le "
                "port des images médicales (DICOM, 104 ou 11112). Des images de patients "
                "pourraient quitter le cabinet.",
                "Vérifiez s'il s'agit d'un envoi prévu (radiologue, hébergeur agréé). Sinon, "
-               "débranchez l'appareil émetteur et prévenez le responsable du traitement.",
+               "débranchez l'appareil émetteur du réseau sans l'éteindre et prévenez le "
+               "responsable du traitement.",
                "T1048", "exfiltration", "exfiltration", "src"),
     1000018: R("Échange DICOM vers l'extérieur sur un port inhabituel", "eleve",
                "Le contenu d'une connexion sortante est un échange d'images médicales (DICOM), "
                "mais sur un port qui n'est pas le port habituel. C'est une manière de faire "
                "passer des images inaperçues.",
                "Identifiez l'appareil émetteur et le destinataire ; en cas de doute, "
-               "débranchez l'appareil et prévenez le responsable du traitement.",
+               "débranchez l'appareil du réseau sans l'éteindre et prévenez le responsable "
+               "du traitement.",
                "T1048", "exfiltration", "exfiltration", "src"),
     1000019: R("Serveur d'images médicales (PACS) contacté depuis Internet", "eleve",
                "Un appareil situé hors du cabinet a contacté le service d'images médicales "
@@ -200,19 +212,25 @@ SIGNATURES = {
                "rendez-vous) vers un serveur externe. Ces messages contiennent souvent des "
                "données de patients en clair.",
                "Vérifiez s'il s'agit d'une interface prévue (laboratoire, hébergeur). Sinon, "
-               "débranchez l'appareil émetteur et prévenez le responsable du traitement.",
+               "débranchez l'appareil émetteur du réseau sans l'éteindre et prévenez le "
+               "responsable du traitement.",
                "T1048", "exfiltration", "exfiltration", "src"),
     1000021: R("Volume important de données envoyé vers l'extérieur", "moyen",
                "Un appareil du cabinet a envoyé plus de 100 Mo vers l'extérieur dans une "
                "seule connexion. Ce peut être une sauvegarde en ligne ou une mise à jour, "
                "mais aussi une fuite de données.",
-               "Vérifiez si une sauvegarde ou un envoi volumineux était prévu à cette heure-là.",
+               "Vérifiez si une sauvegarde en ligne, une mise à jour ou un envoi "
+               "volumineux (examens, imagerie) était prévu à cette heure-là. Sinon, "
+               "prévenez votre prestataire et le responsable du traitement des données "
+               "(en général le médecin titulaire).",
                "T1048", "exfiltration", "exfiltration", "src", "moyenne"),
     1000022: R("Balayage de ports sur le réseau du cabinet", "moyen",
-               "Un appareil a ouvert un très grand nombre de connexions vers les appareils du "
-               "cabinet en quelques secondes. C'est ainsi qu'on repère les services ouverts "
-               "avant une attaque, ou un outil d'inventaire en cours.",
-               "Vérifiez si un inventaire du réseau était prévu. Sinon, identifiez l'appareil.",
+               "Un appareil a frappé à un très grand nombre de « portes » (ports réseau) "
+               "des appareils du cabinet en quelques secondes. C'est ainsi qu'on repère "
+               "les services ouverts avant une attaque ; c'est aussi ce que fait un "
+               "outil d'inventaire de votre prestataire.",
+               "Demandez à votre prestataire s'il faisait un inventaire. Sinon, "
+               "identifiez l'appareil source et prévenez-le.",
                "T1046", "decouverte", "reconnaissance", "src", "moyenne"),
 
     # =========================== ENDPOINT : agent (endpoint/) ================================
@@ -230,8 +248,9 @@ SIGNATURES = {
                "votre prestataire informatique.",
                "T1486", "impact", "ransomware", "hote"),
     9000003: R("Fichier appât ouvert", "moyen",
-               "Un fichier appât a été ouvert. Personne n'a de raison de le consulter : "
-               "quelqu'un ou un programme parcourt peut-être les dossiers patients.",
+               "Un fichier appât a été ouvert. C'est un faux fichier, placé exprès parmi "
+               "les dossiers patients, que personne n'a de raison de consulter : "
+               "quelqu'un, ou un programme, parcourt peut-être les dossiers.",
                "Demandez qui utilisait l'appareil à ce moment-là. Si personne, prévenez votre "
                "prestataire.",
                "T1005", "collecte", "exfiltration", "hote", "moyenne"),
@@ -242,23 +261,28 @@ SIGNATURES = {
                "Ne supprimez rien : les fichiers serviront à l'analyse.",
                "T1486", "impact", "ransomware", "hote"),
     9000005: R("Fichier patient devenu illisible (chiffré)", "eleve",
-               "Le contenu d'un fichier patient est devenu aléatoire, ce qui est la signature "
-               "d'un fichier chiffré. Cela peut aussi arriver si un logiciel compresse le fichier.",
+               "Le contenu d'un fichier patient est devenu du « bruit » aléatoire, ce "
+               "qui est la signature d'un fichier chiffré par un rançongiciel. Cela peut "
+               "aussi arriver quand un logiciel compresse ou protège lui-même le "
+               "fichier.",
                "Essayez d'ouvrir le fichier. S'il est illisible, débranchez l'appareil du "
-               "réseau et appelez votre prestataire.",
+               "réseau sans l'éteindre et appelez votre prestataire.",
                "T1486", "impact", "ransomware", "hote", "moyenne"),
     9000006: R("Fichier de rançon ou extension de rançongiciel", "eleve",
                "Un fichier dont le nom ressemble à une demande de rançon (« LISEZ-MOI », "
                "« DECRYPT ») ou à une extension de rançongiciel (.locked, .encrypted…) est "
                "apparu dans les dossiers patients.",
-               "Ne payez rien et ne contactez pas les auteurs. Débranchez l'appareil du réseau "
-               "et appelez votre prestataire.",
+               "Ne payez rien et ne répondez pas aux auteurs. Prenez une photo du "
+               "message de rançon (avec votre téléphone), débranchez l'appareil du "
+               "réseau sans l'éteindre et appelez votre prestataire.",
                "T1486", "impact", "ransomware", "hote", "moyenne"),
     9000007: R("Fichier système sensible modifié", "moyen",
-               "Un fichier qui contrôle les comptes, les droits d'administration ou les "
-               "programmes lancés au démarrage a été modifié. C'est normal lors d'une mise à "
-               "jour ou d'une intervention, mais aussi une manière de s'installer durablement.",
-               "Vérifiez qu'une mise à jour ou une intervention a eu lieu à ce moment-là.",
+               "Un fichier qui contrôle les comptes, les droits d'administrateur ou les "
+               "programmes lancés au démarrage a été modifié. C'est normal pendant une "
+               "mise à jour ou une intervention ; c'est aussi une façon pour un "
+               "attaquant de s'installer durablement.",
+               "Demandez à votre prestataire si une mise à jour ou une intervention a eu "
+               "lieu à ce moment-là. Sinon, demandez-lui de vérifier l'appareil.",
                "T1543.002", "persistance", "acces_distant", "hote", "moyenne"),
     9000008: R("Nouvelle clé SSH autorisée", "eleve",
                "Une nouvelle clé d'accès SSH a été ajoutée à un compte. Celui qui possède "
@@ -267,10 +291,12 @@ SIGNATURES = {
                "retirez-la et changez les mots de passe du compte.",
                "T1098.004", "persistance", "acces_distant", "hote"),
     9000009: R("Suppression massive de fichiers patients", "eleve",
-               "Un grand nombre de fichiers des dossiers patients ont été supprimés en moins "
-               "d'une minute.",
-               "Débranchez l'appareil du réseau et vérifiez vos sauvegardes avant toute autre "
-               "action.",
+               "Un grand nombre de fichiers des dossiers patients ont été supprimés en "
+               "moins d'une minute. Cela peut être un rangement volontaire, mais aussi "
+               "un rançongiciel ou un acte de malveillance.",
+               "Si personne n'a fait de rangement, débranchez l'appareil du réseau sans "
+               "l'éteindre et appelez votre prestataire. Ne restaurez rien vous-même : "
+               "vérifiez d'abord avec lui que la sauvegarde est saine.",
                "T1485", "impact", "ransomware", "hote"),
     9000010: R("Échecs répétés de connexion SSH", "moyen",
                "De nombreux mots de passe faux ont été essayés en peu de temps pour se "
@@ -285,14 +311,18 @@ SIGNATURES = {
                "mot de passe du compte et prévenez votre prestataire.",
                "T1078", "acces_identifiants", "acces_distant", "hote"),
     9000012: R("Mot de passe administrateur (sudo) refusé", "moyen",
-               "Quelqu'un a essayé d'obtenir les droits d'administrateur avec un mot de passe "
-               "incorrect.",
-               "Vérifiez qui utilisait le compte à ce moment-là.",
+               "Quelqu'un a essayé d'obtenir les droits d'administrateur de l'appareil "
+               "(commande sudo) avec un mot de passe incorrect. Une faute de frappe est "
+               "l'explication la plus fréquente.",
+               "Demandez qui utilisait l'appareil à ce moment-là. Si les refus se "
+               "répètent sans explication, prévenez votre prestataire.",
                "T1548.003", "elevation", "acces_distant", "hote", "moyenne"),
     9000013: R("Compte non autorisé à devenir administrateur", "eleve",
-               "Un compte qui n'a pas le droit d'administrer l'appareil a tenté de le faire "
-               "(sudo).",
-               "Vérifiez qui utilise ce compte et pourquoi il a tenté cette commande.",
+               "Un compte qui n'a pas le droit d'administrer l'appareil a essayé de le "
+               "faire (commande sudo). Un utilisateur ordinaire n'a normalement aucune "
+               "raison de le tenter.",
+               "Demandez à la personne qui utilise ce compte ce qu'elle voulait faire. "
+               "Si personne ne le sait, prévenez votre prestataire.",
                "T1548.003", "elevation", "acces_distant", "hote"),
     9000014: R("Commande exécutée en administrateur", "informatif",
                "Une commande a été exécutée avec les droits d'administrateur (sudo). C'est "
@@ -300,8 +330,8 @@ SIGNATURES = {
                "Aucune action nécessaire si une intervention était en cours.",
                "T1548.003", "elevation", "acces_distant", "hote", "moyenne"),
     9000015: R("Connexion SSH réussie", "informatif",
-               "Quelqu'un s'est connecté à cet appareil par SSH. Elle est gardée pour la "
-               "traçabilité.",
+               "Quelqu'un s'est connecté à cet appareil par SSH (administration à "
+               "distance). La connexion est enregistrée pour la traçabilité.",
                "Aucune action nécessaire si la connexion était prévue.",
                "T1078", "acces_initial", "acces_distant", "hote", "moyenne"),
     9000016: R("Nouveau compte utilisateur créé", "moyen",
@@ -310,10 +340,11 @@ SIGNATURES = {
                "Vérifiez que la création de ce compte était prévue.",
                "T1136.001", "persistance", "acces_distant", "hote"),
     9000017: R("Service de sécurité arrêté", "eleve",
-               "Un service de protection (Suricata, auditd ou CabinetShield) a été arrêté. "
-               "Les rançongiciels désactivent les protections juste avant de chiffrer.",
-               "Vérifiez si une maintenance était en cours. Sinon, prévenez votre prestataire "
-               "immédiatement.",
+               "Un service de protection (Suricata, auditd ou CabinetShield lui-même) a "
+               "été arrêté. Les rançongiciels désactivent souvent les protections juste "
+               "avant de chiffrer les fichiers.",
+               "Demandez à votre prestataire si une maintenance était en cours. Sinon, "
+               "prévenez-le immédiatement : l'appareil n'est peut-être plus surveillé.",
                "T1685", "contournement", "ransomware", "hote"),
     9000018: R("Tâche planifiée créée ou modifiée", "moyen",
                "Une tâche qui se lance automatiquement à heure fixe (cron) a été ajoutée ou "
@@ -321,8 +352,11 @@ SIGNATURES = {
                "Vérifiez avec votre prestataire que cette tâche est prévue.",
                "T1053.003", "persistance", "acces_distant", "hote", "moyenne"),
     9000019: R("Fichier patient modifié hors des heures d'ouverture", "faible",
-               "Un fichier patient a été modifié en dehors des heures d'ouverture du cabinet.",
-               "Vérifiez si quelqu'un travaillait à ce moment-là.",
+               "Un fichier patient a été modifié en dehors des heures d'ouverture du "
+               "cabinet. Un travail en soirée l'explique souvent ; sinon, cela mérite "
+               "une vérification.",
+               "Vérifiez si quelqu'un travaillait à ce moment-là, sur place ou à "
+               "distance.",
                "T1565.001", "impact", "ransomware", "hote", "faible"),
 }
 del R

@@ -311,6 +311,56 @@ class TestAgentReel(unittest.TestCase):
         self.agent.demarrer()                     # le contrôle complet le rattrape
         self.assertEqual(self.sids(), [9000001])
 
+    def references(self):
+        conn = sqlite3.connect(self.db)
+        try:
+            return dict(conn.execute("SELECT chemin, groupe FROM fim_reference"))
+        finally:
+            conn.close()
+
+    def test_reference_sans_chemin_patient_en_clair(self):
+        refs = self.references()
+        patients = [c for c, g in refs.items() if g == "patients"]
+        self.assertEqual(len(patients), 30)
+        for c in patients:
+            self.assertTrue(c.startswith("h:"), c)
+            self.assertNotIn("suivi", c)
+        self.assertIn(str(self.appat), refs)                 # appât et système : en clair
+        self.assertIn(str(self.systeme), refs)
+
+    def test_suppressions_pendant_l_arret_avec_references_masquees(self):
+        self.agent.fermer()
+        for f in sorted(self.patients.glob("P0*/suivi.txt"))[:25]:
+            f.unlink()
+        self.agent = self.Agent(self.config, self.db, cle=CLE)
+        self.agent.demarrer()                     # le contrôle complet le rattrape
+        self.assertEqual(self.sids(), [9000009])
+        a = self.alertes()[0]
+        self.assertNotIn("suivi", a["objet"] + (a["details"] or ""))
+        self.assertEqual(len([g for g in self.references().values() if g == "patients"]), 5)
+
+    def test_anciennes_references_en_clair_converties(self):
+        self.agent.fermer()
+        self.db.unlink()
+        self.config["general"]["masquer_noms_patients"] = False
+        self.agent = self.Agent(self.config, self.db, cle=CLE)
+        self.agent.demarrer()
+        self.assertTrue(any("suivi" in c for c in self.references()))
+        self.agent.fermer()
+        self.config["general"]["masquer_noms_patients"] = True
+        self.agent = self.Agent(self.config, self.db, cle=CLE)
+        self.agent.demarrer()
+        self.cycles(1)
+        self.assertFalse(any("suivi" in c for c in self.references()))
+        self.assertEqual(self.sids(), [])          # conversion silencieuse
+        conn = sqlite3.connect(self.db)
+        try:
+            detail = conn.execute("SELECT detail FROM admin_log WHERE action = "
+                                  "'reference_integrite_convertie'").fetchone()[0]
+        finally:
+            conn.close()
+        self.assertIn("30 référence(s)", detail)
+
     def test_sante_des_capteurs_et_alias(self):
         self.cycles(1)
         conn = sqlite3.connect(self.db)

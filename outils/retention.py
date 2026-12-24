@@ -2,13 +2,31 @@
 
 Les alertes et incidents TRAITÉS plus anciens que la durée choisie sont supprimés. Les alertes
 non traitées ne sont jamais supprimées automatiquement : elles sont seulement comptées, pour
-que le cabinet les examine. Le journal d'audit n'est jamais purgé (il prouve ce qui a été fait,
-y compris les purges) ; il ne contient pas de données de patients.
+que le cabinet les examine.
+
+Le journal d'audit prouve ce qui a été fait (y compris les purges) et ne contient pas de
+données de patients, mais il contient des données du personnel (comptes, adresses) : il a sa
+propre durée, plus longue (DUREE_JOURNAL, 3 ans par défaut), pour garder la preuve des actions
+au-delà de la vie des alertes. Sa purge garde la chaîne vérifiable (journal.purger_avant).
 """
+import os
+
 from commun import base as cbase
+from commun import journal
 from commun.temps import il_y_a
 
 DUREE_PAR_DEFAUT = 180   # jours ; à confirmer dans le dossier CNDP (docs/cndp/)
+DUREE_JOURNAL = int(os.environ.get("CS_JOURNAL_JOURS") or 3 * 365)
+
+
+def purger_journal(conn, jours=DUREE_JOURNAL, simulation=False, chemin_ancres=None):
+    """Applique la durée de conservation du journal d'audit."""
+    if jours < DUREE_PAR_DEFAUT:
+        raise ValueError(f"le journal doit être gardé au moins aussi longtemps que les alertes "
+                         f"({DUREE_PAR_DEFAUT} jours)")
+    return journal.purger_avant(conn, conn.cs_cle, conn.cs_mode_journal, il_y_a(days=jours),
+                                acteur=conn.cs_acteur, chemin_ancres=chemin_ancres,
+                                simulation=simulation)
 
 
 def purger(conn, jours=DUREE_PAR_DEFAUT, simulation=False):

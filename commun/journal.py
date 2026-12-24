@@ -12,6 +12,11 @@ Trois protections complémentaires :
    (chattr +a) hors de la base. Elles révèlent une troncature de la fin du journal, que le
    chaînage seul ne peut pas voir.
 
+Durée de conservation (loi 09-08, art. 3) : purger_avant() supprime le début du journal sans
+casser la vérification. La dernière empreinte supprimée devient le « point de reprise »
+(etat_interne), confirmé par une ligne « purge_journal » chaînée et donc infalsifiable sans
+la clé : la chaîne restante part de ce point au lieu de GENESE.
+
 Sans clé (poste de développement, tests), le chaînage utilise une clé publique connue :
 il détecte les modifications accidentelles ou naïves, mais pas un faussaire qui
 recalculerait toute la chaîne. verifier() indique le mode utilisé.
@@ -20,6 +25,7 @@ import hashlib
 import hmac
 import json
 import os
+import sqlite3
 from pathlib import Path
 
 from .temps import maintenant_utc
@@ -100,15 +106,77 @@ def sceller_anciennes(conn, cle):
     return len(lignes)
 
 
+CLE_REPRISE = "journal_point_de_reprise"
+_DECLENCHEUR_SUP = """CREATE TRIGGER IF NOT EXISTS admin_log_ajout_seul_sup
+BEFORE DELETE ON admin_log
+BEGIN SELECT RAISE(ABORT, 'admin_log est en ajout seul'); END;"""
+
+
+def point_de_reprise(conn):
+    """(id, empreinte) de la dernière ligne purgée, ou None si le journal est complet."""
+    try:
+        l = conn.execute("SELECT valeur FROM etat_interne WHERE cle = ?",
+                         (CLE_REPRISE,)).fetchone()
+    except sqlite3.OperationalError:     # base sans table etat_interne (version 1)
+        return None
+    if not l:
+        return None
+    v = json.loads(l[0])
+    return int(v["id"]), v["empreinte"]
+
+
+def _marque_reprise(ident, empreinte):
+    return f"reprise #{ident} {empreinte}"
+
+
+def purger_avant(conn, cle, mode, limite, acteur="outils", chemin_ancres=None,
+                 simulation=False):
+    """Supprime les lignes du journal antérieures à limite (horodatage ISO UTC).
+
+    Refuse si le journal n'est pas intègre : on ne détruit pas une preuve de falsification.
+    La ligne de purge elle-même est écrite après, et n'est donc jamais supprimée avec elles.
+    Retourne {"lignes_supprimees", "jusqu_a", ...}. Fait son propre commit.
+    """
+    etat = verifier(conn, cle, mode, chemin_ancres)
+    if not etat["integre"]:
+        raise ValueError(f"journal non intègre (ligne {etat['rupture']} : {etat['raison']}) : "
+                         "purge refusée")
+    l = conn.execute("SELECT id, empreinte FROM admin_log WHERE horodatage < ? "
+                     "ORDER BY id DESC LIMIT 1", (limite,)).fetchone()
+    n = 0 if l is None else conn.execute(
+        "SELECT COUNT(*) FROM admin_log WHERE id <= ?", (l[0],)).fetchone()[0]
+    bilan = {"lignes_supprimees": n, "jusqu_a": l[0] if l else None, "limite": limite,
+             "simulation": simulation}
+    if simulation or not n:
+        return bilan
+    ident, empreinte = l
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")      # le retrait du déclencheur fait partie de la
+        conn.execute("DROP TRIGGER IF EXISTS admin_log_ajout_seul_sup")   # transaction
+        conn.execute("DELETE FROM admin_log WHERE id <= ?", (ident,))
+        conn.execute(_DECLENCHEUR_SUP)
+        conn.execute("INSERT OR REPLACE INTO etat_interne (cle, valeur) VALUES (?, ?)",
+                     (CLE_REPRISE, json.dumps({"id": ident, "empreinte": empreinte})))
+        ecrire(conn, acteur, "purge_journal", None,
+               f"conservation : {n} ligne(s) antérieure(s) à {limite} supprimée(s) ; "
+               + _marque_reprise(ident, empreinte))
+    return bilan
+
+
 def verifier(conn, cle, mode="hmac", chemin_ancres=None):
     """Vérifie toute la chaîne, puis les ancres. Ne modifie rien.
 
     Retourne un dictionnaire : integre (bool), lignes, mode, rupture (id ou None), raison,
-    derniere_empreinte, ancres_verifiees.
+    derniere_empreinte, ancres_verifiees (et point_de_reprise si le début a été purgé).
     """
     prec, n, derniere_id = GENESE, 0, None
     resultat = {"integre": True, "lignes": 0, "mode": mode, "rupture": None, "raison": None,
                 "derniere_empreinte": None, "ancres_verifiees": 0}
+    reprise = point_de_reprise(conn)
+    if reprise:
+        prec = reprise[1]
+        resultat["point_de_reprise"] = reprise[0]
+    reprise_confirmee = False
     empreintes = {}
     for l in conn.execute("SELECT id, horodatage, acteur, action, alerte_id, detail, "
                           "empreinte_prec, empreinte FROM admin_log ORDER BY id"):
@@ -125,7 +193,14 @@ def verifier(conn, cle, mode="hmac", chemin_ancres=None):
                     "raison": "contenu modifié après écriture"}
         prec, derniere_id = l[7], l[0]
         empreintes[l[0]] = l[7]
+        if reprise and l[3] == "purge_journal" and (l[5] or "").endswith(
+                _marque_reprise(*reprise)):
+            reprise_confirmee = True
     resultat.update(lignes=n, derniere_empreinte=None if n == 0 else prec)
+    if reprise and not reprise_confirmee:
+        # Point de reprise posé à la main dans la base, sans purge chaînée qui le justifie.
+        return {**resultat, "integre": False, "rupture": reprise[0],
+                "raison": "début du journal supprimé sans purge enregistrée"}
 
     if chemin_ancres and Path(chemin_ancres).exists():
         for num, ligne in enumerate(Path(chemin_ancres).read_text("utf-8").splitlines(), 1):
@@ -134,6 +209,13 @@ def verifier(conn, cle, mode="hmac", chemin_ancres=None):
                 continue
             _, ident, emp = morceaux
             ident = int(ident)
+            if reprise and ident <= reprise[0]:
+                # Ancre d'une ligne purgée : seule celle du point de reprise reste vérifiable.
+                if ident == reprise[0] and emp != reprise[1]:
+                    return {**resultat, "integre": False, "rupture": ident,
+                            "raison": "le point de reprise ne correspond pas aux ancres"}
+                resultat["ancres_anterieures"] = resultat.get("ancres_anterieures", 0) + 1
+                continue
             if empreintes.get(ident) != emp:
                 raison = ("journal tronqué : l'ancre n°%d désigne la ligne %d, absente"
                           % (num, ident)) if ident not in empreintes else \

@@ -101,6 +101,7 @@ CS_CLE_JOURNAL=$ETC/cle-journal
 CS_ENDPOINT_CONFIG=$ETC/endpoint.toml
 CS_HOME_NET=192.168.0.0/16,10.0.0.0/8,172.16.0.0/12
 CS_CONSERVATION_JOURS=180
+CS_JOURNAL_JOURS=1095
 CS_ADRESSES_APPAREIL="$(hostname -I 2>/dev/null)"
 # Export vers un SIEM (docs/siem.md) : décommenter, puis relancer l'installeur.
 #CS_SIEM=tcp://192.168.1.50:514

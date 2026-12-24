@@ -1,4 +1,5 @@
 """Journal d'audit inviolable et migration du schéma (commun/journal.py, commun/base.py)."""
+import json
 import shutil
 import sqlite3
 import os
@@ -201,6 +202,78 @@ class TestChainage(BaseJournal):
         f.write_text("courte")
         with self.assertRaises(ValueError):
             journal.charger_cle(f)
+
+
+class TestConservation(BaseJournal):
+    """Durée de conservation du journal : le début part, la chaîne reste vérifiable."""
+    LIMITE = "2025-01-01T00:00:00Z"
+
+    def preparer(self):
+        for i in range(5):
+            journal.ecrire(self.conn, "test", "ancienne", i, f"ancienne {i}",
+                           horodatage=f"2020-01-0{i + 1}T00:00:00Z")
+        self.conn.commit()
+        journal.ancrer(self.conn, self.ancres)            # ancre sur la ligne 5 (purgée)
+        self.ecrire(3)
+        journal.ancrer(self.conn, self.ancres)            # ancre sur la ligne 8 (gardée)
+
+    def purger(self, **options):
+        return journal.purger_avant(self.conn, CLE[0], CLE[1], self.LIMITE,
+                                    chemin_ancres=self.ancres, **options)
+
+    def test_purge_garde_la_chaine_verifiable(self):
+        self.preparer()
+        bilan = self.purger()
+        self.assertEqual((bilan["lignes_supprimees"], bilan["jusqu_a"]), (5, 5))
+        r = self.verifier()
+        self.assertTrue(r["integre"], r)
+        self.assertEqual((r["lignes"], r["point_de_reprise"]), (4, 5))   # 3 + ligne de purge
+        self.assertEqual((r["ancres_verifiees"], r["ancres_anterieures"]), (1, 1))
+        derniere = self.conn.execute("SELECT action, detail FROM admin_log ORDER BY id DESC "
+                                     "LIMIT 1").fetchone()
+        self.assertEqual(derniere[0], "purge_journal")
+        self.assertIn("5 ligne(s)", derniere[1])
+
+    def test_deuxieme_purge_et_simulation(self):
+        self.preparer()
+        self.assertEqual(self.purger(simulation=True)["lignes_supprimees"], 5)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM admin_log").fetchone()[0], 8)
+        self.purger()
+        self.assertEqual(self.purger()["lignes_supprimees"], 0)       # rien de plus ancien
+        self.assertTrue(self.verifier()["integre"])
+
+    def test_debut_supprime_a_la_main_avec_faux_point_de_reprise(self):
+        self.ecrire(5)
+        e2 = self.conn.execute("SELECT empreinte FROM admin_log WHERE id = 2").fetchone()[0]
+        self.falsifier("DELETE FROM admin_log WHERE id <= 2")
+        self.conn.execute("INSERT INTO etat_interne VALUES (?, ?)",
+                          (journal.CLE_REPRISE, json.dumps({"id": 2, "empreinte": e2})))
+        self.conn.commit()
+        r = self.verifier()
+        self.assertFalse(r["integre"])
+        self.assertIn("sans purge enregistrée", r["raison"])
+
+    def test_point_de_reprise_efface_detecte(self):
+        self.preparer()
+        self.purger()
+        self.conn.execute("DELETE FROM etat_interne WHERE cle = ?", (journal.CLE_REPRISE,))
+        self.conn.commit()
+        r = self.verifier()
+        self.assertFalse(r["integre"])
+        self.assertIn("rompue", r["raison"])
+
+    def test_purge_refusee_si_journal_falsifie(self):
+        self.preparer()
+        self.falsifier("UPDATE admin_log SET detail = 'rien' WHERE id = 3")
+        with self.assertRaises(ValueError):
+            self.purger()
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM admin_log").fetchone()[0], 8)
+
+    def test_declencheur_retabli_apres_purge(self):
+        self.preparer()
+        self.purger()
+        with self.assertRaises(sqlite3.DatabaseError):
+            self.conn.execute("DELETE FROM admin_log")
 
 
 class TestMigration(unittest.TestCase):

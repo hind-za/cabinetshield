@@ -2,7 +2,7 @@
 
     python3 -m outils verifier-journal [--db ...] [--ancres ...]   # code 0 si intègre, 2 sinon
     python3 -m outils ancrer [--db ...] [--ancres ...]             # (minuteur systemd horaire)
-    python3 -m outils purger [--jours 180] [--simulation]          # (minuteur systemd quotidien)
+    python3 -m outils purger [--jours 180] [--journal-jours 1095] [--simulation]   # (quotidien)
     python3 -m outils retrouver CODE [--config ...]                # fichier patient masqué
 """
 import argparse
@@ -14,7 +14,7 @@ from pathlib import Path
 from commun import base as cbase
 from commun import journal
 
-from .retention import DUREE_PAR_DEFAUT, purger
+from .retention import DUREE_JOURNAL, DUREE_PAR_DEFAUT, purger, purger_journal
 
 RACINE = Path(__file__).resolve().parent.parent
 ANCRES = os.environ.get("CS_ANCRES", "/var/lib/cabinetshield/ancres-journal.log")
@@ -31,6 +31,9 @@ def main():
     a.add_argument("--ancres", default=ANCRES)
     pu = sous.add_parser("purger", help="applique la durée de conservation")
     pu.add_argument("--jours", type=int, default=DUREE_PAR_DEFAUT)
+    pu.add_argument("--journal-jours", type=int, default=DUREE_JOURNAL,
+                    help="conservation du journal d'audit (CS_JOURNAL_JOURS, 3 ans par défaut)")
+    pu.add_argument("--ancres", default=ANCRES)
     pu.add_argument("--simulation", action="store_true", help="compte sans supprimer")
     r = sous.add_parser("retrouver", help="retrouve le fichier patient d'un code [f-xxxxxxxx]")
     r.add_argument("code")
@@ -55,8 +58,14 @@ def main():
         print(ligne or "rien de nouveau à ancrer")
         return 0
     if args.commande == "purger":
-        print(json.dumps(purger(conn, args.jours, args.simulation), ensure_ascii=False, indent=2))
-        return 0
+        bilan = purger(conn, args.jours, args.simulation)
+        try:
+            bilan["journal"] = purger_journal(conn, args.journal_jours, args.simulation,
+                                              args.ancres)
+        except ValueError as e:
+            bilan["journal"] = {"erreur": str(e)}
+        print(json.dumps(bilan, ensure_ascii=False, indent=2))
+        return 0 if "erreur" not in bilan["journal"] else 2
 
 
 def retrouver(code, chemin_config):

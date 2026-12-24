@@ -101,6 +101,16 @@ def masquer(chemin, racines, cle):
     return chemin
 
 
+def cle_reference(chemin, cle):
+    """Clé de la référence d'intégrité d'un fichier patient : 'h:' + HMAC complet du chemin.
+
+    La table fim_reference ne garde ainsi aucun nom de patient en clair (loi 09-08,
+    minimisation) ; l'agent, qui connaît la clé, retrouve la référence d'un fichier présent.
+    """
+    return "h:" + hmac.new(cle, b"fim:" + chemin.encode("utf-8", "surrogateescape"),
+                           hashlib.sha256).hexdigest()
+
+
 def code_nom(nom, cle):
     return hmac.new(cle, nom.encode("utf-8", "surrogateescape"), hashlib.sha256).hexdigest()[:8]
 
