@@ -20,7 +20,7 @@ from endpoint.fichiers import Fenetre  # noqa: E402
 
 CLE = (b"cle-de-test-0123456789abcdef-0123456789", "hmac")
 CLE_PUBLIQUE_SSH = ("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEgQ6p3P4b8eWyOqNmMwIuSw1nDhn+ufKVChihy2"
-                    "ex6I claude-session-cabinetshield")
+                    "ex6I cle-de-test-cabinetshield")
 EMPREINTE_SSH = "SHA256:rTthwVyMm32yDVoETB5EGgKdewJfrZMJQISfP1Ism9A"   # ssh-keygen -lf
 LINUX = sys.platform.startswith("linux")
 
@@ -55,7 +55,7 @@ class TestIntegrite(unittest.TestCase):
 
     def test_empreinte_cle_ssh_comme_ssh_keygen(self):
         fp, commentaire = integrite.empreinte_cle_ssh(CLE_PUBLIQUE_SSH)
-        self.assertEqual((fp, commentaire), (EMPREINTE_SSH, "claude-session-cabinetshield"))
+        self.assertEqual((fp, commentaire), (EMPREINTE_SSH, "cle-de-test-cabinetshield"))
         fp, _ = integrite.empreinte_cle_ssh('no-pty,from="10.0.0.1" ' + CLE_PUBLIQUE_SSH)
         self.assertEqual(fp, EMPREINTE_SSH)
 
