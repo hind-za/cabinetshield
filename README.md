@@ -4,8 +4,8 @@
 le poste où il est installé, regroupe les alertes en incidents compréhensibles, et dit au personnel
 quoi faire dans les 15 premières minutes.
 
-Projet du module *Cloud Computing et Sécurité*, FST Marrakech, par **Imane Arrach** et
-**Hind Zabrati**.
+Projet personnel de **Imane Arrach** et **Hind Zabrati**, étudiantes ingénieures à la FST
+Marrakech, mené en dehors des cours pour pratiquer la détection d'intrusions de bout en bout.
 
 ![Liste des incidents, triés par score de risque (données fictives)](docs/images/incidents.png)
 
