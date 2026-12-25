@@ -22,7 +22,7 @@ Une alerte est un **signal à vérifier**, jamais la preuve d'une compromission.
 - faible : ni l'un ni l'autre (explication générique).
 
 ## Gravité de chaque détection
-Depuis la semaine 5, la gravité, la confiance et l'explication de chaque règle (réseau
+La gravité, la confiance et l'explication de chaque règle (réseau
 1000001-1000049, endpoint 9000001-9000099) sont dans **`commun/catalogue.py`**, source unique
 utilisée par le collecteur, l'agent et l'API. Le tableau complet est dans `docs/couverture.md`
 (généré). Le dictionnaire du point 1 ci-dessus est désormais ce catalogue.

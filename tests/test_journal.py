@@ -17,7 +17,7 @@ from commun import journal  # noqa: E402
 
 CLE = (b"cle-de-test-0123456789abcdef-0123456789", "hmac")
 
-# Schéma de la version 1 (semaine 3), pour tester la migration d'une base existante.
+# Schéma de la version 1, pour tester la migration d'une base existante.
 SCHEMA_V1 = """
 PRAGMA journal_mode = WAL;
 CREATE TABLE schema_meta (version INTEGER NOT NULL, applied_at TEXT NOT NULL);

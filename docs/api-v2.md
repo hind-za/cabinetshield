@@ -1,8 +1,7 @@
-# Contrat des semaines 5 et 6 (lot A ↔ lot B)
+# API version 2 : nouveautés et règles d'échange
 
-Rédigé par l'étudiant A, **à relire et valider par l'étudiant B** avant de coder l'interface.
-Tout ce qui est décrit ici est implémenté et testé (branche `a/lot-a`). Une demande de
-changement passe par une modification de ce fichier, pas par une modification du code de l'autre.
+Ce que la version 2 ajoute à l'API et au schéma, avec des exemples, et comment l'interface doit
+l'afficher. Routes de base : `docs/api.md`.
 
 ## 1. Ce qui ne change pas
 - Les routes de la version 1 (`docs/api.md`) gardent leurs champs : l'interface actuelle
@@ -31,7 +30,7 @@ La liste complète, avec titres, gravités, explications et techniques ATT&CK, e
 | `exfiltration` | Fuite de données médicales | acces_initial, collecte, exfiltration |
 
 Les libellés des étapes sont dans `catalogue.TACTIQUES` (ex. `impact` → « Impact (chiffrement,
-destruction) »). Les plans de réponse de B (`docs/plans-reponse.md`) sont indexés par ces clés.
+destruction) »). Les plans de réponse (`docs/plans-reponse.md`) sont indexés par ces clés.
 
 ## 4. Schéma SQLite version 2 (`docs/schema.sql`)
 Migration automatique et sans perte d'une base v1 au démarrage du collecteur.
@@ -46,7 +45,7 @@ Migration automatique et sans perte d'une base v1 au démarrage du collecteur.
 - `GET /api/alerts/{id}` : en plus `details` (objet JSON ou null), `mitre_nom`, `tactique_libelle`.
 - `GET /api/summary` : en plus `incidents_ouverts`, `score_max`.
 - `GET /api/sensors/status` : en plus `capteurs` (liste, réseau compris). L'état « erreur » ne dure
-  plus que **5 minutes** après la dernière erreur (point ouvert de la S4, à valider à deux).
+  plus que **5 minutes** après la dernière erreur.
 - `GET /api/health` : `version_schema` vaut 2.
 
 ## 6. Nouvelles routes
@@ -130,21 +129,15 @@ Un cabinet fictif et quatre histoires, produites par le vrai code (collecteur, a
 corrélation, API) : repérage par un appareil inconnu (traité, il y a 2 jours), prise de
 contrôle SSH du poste d'accueil (réseau + agent, score 100), rançongiciel sur le secrétariat
 (score 100, en cours), fuite d'images DICOM par l'échographe (score 58). S'y ajoutent des alertes
-de remplissage pour la pagination, les cas pièges de la S4 (XSS, texte très long, champs
+de remplissage pour la pagination, les cas pièges (XSS, texte très long, champs
 absents), un capteur en erreur (auditd absent) et un journal chaîné avec ses ancres.
 
-À adapter dans l'interface v1 (constaté sur cette base) : pour une alerte endpoint, afficher
+Pour une alerte endpoint, l'interface affiche
 `titre`, `appareil`, `objet` et `details` au lieu de « Source / Destination inconnue ».
 
-## 8. Règles d'affichage proposées (à décider par B)
+## 8. Règles d'affichage
 - Titre d'une alerte : `titre` s'il existe, sinon `signature` (toujours par `textContent`).
 - `objet` et `details` peuvent contenir des chemins : textContent uniquement. Les fichiers patients
   apparaissent masqués (`dossiers/[d-1a2b3c4d]/[f-9f8e7d6c].txt`) : afficher tel quel et expliquer
   que le prestataire retrouve le fichier avec `cabinetshield-outils retrouver f-9f8e7d6c`.
-- Score : couleur + mot (règle de la S4), jamais la couleur seule.
-
-## 9. Points à valider à deux
-1. L'état « erreur » d'un capteur limité à 5 minutes.
-2. Les textes du catalogue (premier jet de A, à relire par B).
-3. Durée de conservation par défaut : 180 jours (`CS_CONSERVATION_JOURS`), à justifier dans le dossier CNDP.
-4. Les seuils de l'agent (20 fichiers en 60 s, entropie 7,2) : à confronter au banc d'essai de B.
+- Score : couleur + mot, jamais la couleur seule.

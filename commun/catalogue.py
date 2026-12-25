@@ -7,10 +7,10 @@ seule fois : titre en français, gravité, explication, action, technique MITRE 
 
 Principe rédactionnel : une alerte est un signal à vérifier, jamais la preuve d'une
 compromission. Les textes ne doivent jamais affirmer qu'une attaque est prouvée.
-Textes relus par l'étudiante B (docs/explications.md, tâche B1) puis reportés ici.
+Règles de rédaction des textes : docs/explications.md.
 
-Les identifiants ATT&CK sont ceux de la matrice Enterprise ; à confirmer sur attack.mitre.org
-avant la soutenance (voir docs/couverture.md).
+Les identifiants ATT&CK sont ceux de la matrice Enterprise ; vérifiés sur
+attack.mitre.org (voir docs/couverture.md).
 """
 from dataclasses import dataclass
 

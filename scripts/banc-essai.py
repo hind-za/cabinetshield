@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Banc d'essai (tâche B12) : lance la simulation et mesure ce que CabinetShield en a vu.
+"""Banc d'essai : lance la simulation et mesure ce que CabinetShield en a vu.
 
     sudo python3 scripts/banc-essai.py                       # affiche le tableau (≈ 2 min)
     sudo python3 scripts/banc-essai.py --observation 60 --sortie docs/banc-essai.md
@@ -9,7 +9,7 @@
 2. Faux positifs : trafic normal rejoué, puis --observation minutes sans aucune attaque.
 
 Le délai est celui que verrait l'utilisateur : de l'action jusqu'à l'API, à 0,5 s près.
-Auteur : Hind Zabrati (étudiante B).
+Auteur : Hind Zabrati.
 """
 import argparse
 import importlib.util

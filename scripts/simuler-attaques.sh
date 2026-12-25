@@ -15,7 +15,7 @@
 #   un sous-dossier dédié du dossier de DÉMONSTRATION, les remplace par du contenu aléatoire,
 #   les renomme en .locked, puis supprime le tout. Il touche aussi un fichier appât fictif.
 #   Le script refuse de s'exécuter si le dossier n'est pas le dossier de démonstration.
-# Auteur : Hind Zabrati (étudiante B).
+# Auteur : Hind Zabrati.
 set -euo pipefail
 
 DEPOT="$(cd "$(dirname "$0")/.." && pwd)"

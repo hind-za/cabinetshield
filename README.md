@@ -122,9 +122,10 @@ python3 -m unittest discover -s tests
 | Journal d'audit | [journal-audit.md](docs/journal-audit.md) |
 | Plans de réponse | [plans-reponse.md](docs/plans-reponse.md) |
 | Conformité loi 09-08 | [cndp/](docs/cndp/README.md) |
-| API | [api.md](docs/api.md), [contrat-s5.md](docs/contrat-s5.md) |
+| API | [api.md](docs/api.md), [api-v2.md](docs/api-v2.md) |
 | Export SIEM | [siem.md](docs/siem.md) |
-| Rapport technique | [partie-technique.md](docs/rapport/partie-technique.md) |
+| Conception technique | [conception.md](docs/conception.md) |
+| Interface | [interface.md](docs/interface.md) |
 
 ## Utilisation responsable
 N'utilisez la simulation et la surveillance que sur des machines et des réseaux qui vous

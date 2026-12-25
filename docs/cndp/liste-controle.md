@@ -15,9 +15,7 @@ cabinet** (aucun logiciel ne remplace une démarche du responsable du traitement
 | 8 | Transfert à l'étranger (art. 43, 44, sanction art. 60) | Aucun transfert par défaut | Si le SIEM du prestataire est à l'étranger : autorisation préalable | ☐ |
 | 9 | Données sensibles (santé) traitées seulement si autorisées (art. 21, sanction art. 57) | Contenu médical jamais lu ni stocké | — | ✅ |
 
-## Points signalés à l'étudiante A et corrigés
-Trouvés en remplissant cette liste, corrigés sur la branche `a/s5-conformite` (à fusionner
-avant ou avec ce document) :
+## Points trouvés en remplissant cette liste, et corrigés
 1. **Chemins de fichiers patients en clair** dans la table de référence de l'agent
    (`fim_reference`) : elle ne garde plus que leur empreinte HMAC.
 2. **Journal d'audit jamais purgé** : durée de 3 ans, avec un point de reprise chaîné pour que la
@@ -30,7 +28,7 @@ La loi 09-08 ne prévoit pas de délai de notification d'une violation à la CND
 réponse (`docs/plans-reponse.md`) recommandent quand même d'en informer la CNDP et les patients
 concernés, sur décision du responsable du traitement.
 
-## Sanctions encourues (rappel pour le rapport)
+## Sanctions encourues
 | Manquement | Article | Peine |
 |---|---|---|
 | Traitement sans déclaration ou autorisation | 52 | amende de 10 000 à 100 000 DH |

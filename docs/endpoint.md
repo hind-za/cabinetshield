@@ -14,7 +14,7 @@ machine où il tourne, sans dépendance externe (bibliothèque standard Python 3
 | Authentifications | journald (`journalctl -f -o json`), sinon auth.log | 9000010 force brute, 9000011 succès après échecs, 9000012-14 sudo, 9000015 connexion (trace), 9000016 compte créé, 9000017 service de sécurité arrêté |
 | Attribution | auditd (clés `cs_*`), facultatif | ajoute « programme » et « utilisateur » aux alertes fichiers |
 
-## Choix de conception (à présenter en soutenance)
+## Choix de conception
 1. **Pas de faux positif au démarrage.** Le premier passage construit la référence en silence
    (`reference_integrite_creee` dans le journal) ; seules les différences ultérieures alertent.
    Un changement fait pendant que l'agent était arrêté est rattrapé au redémarrage.
@@ -65,7 +65,7 @@ silencieusement désactivée. Valeurs par défaut : `endpoint/config.py`.
 - Un attaquant root peut arrêter l'agent : on le détecte (9000017), on ne l'empêche pas.
 - Le contrôle par empreinte des gros fichiers (> 50 Mo) ne lit que le début et la fin.
 - L'attribution (quel programme ?) demande auditd, donc l'installation en root.
-- Seuils (20 fichiers / 60 s, entropie 7,2) à confronter au banc d'essai de l'étudiant B.
+- Seuils (20 fichiers / 60 s, entropie 7,2) réglés sur des simulations (`docs/banc-essai.md`).
 
 ## Tests
 `tests/test_endpoint.py` : 13 tests unitaires (toutes plateformes) et 12 tests d'intégration

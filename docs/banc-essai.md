@@ -1,6 +1,6 @@
-# Banc d'essai (tâche B12)
+# Banc d'essai
 
-*Hind Zabrati (étudiante B).* Question posée : **quand une attaque a lieu, CabinetShield la
+*Hind Zabrati.* Question posée : **quand une attaque a lieu, CabinetShield la
 voit-il, en combien de temps, et se tait-il quand il ne se passe rien ?**
 
 ## Méthode

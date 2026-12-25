@@ -2,7 +2,7 @@
 from commun import base as cbase
 from commun.temps import maintenant_utc
 
-# Décision proposée dans docs/gravites.md, à valider à deux :
+# Décision (docs/gravites.md) :
 # une alerte « traitee » qui revient repasse à « a_examiner » (et c'est tracé dans admin_log).
 REOUVRIR_SI_TRAITEE = True
 

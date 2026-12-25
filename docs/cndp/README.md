@@ -1,6 +1,6 @@
-# Dossier CNDP de CabinetShield (tâche B4)
+# Dossier CNDP de CabinetShield
 
-*Rédaction : Hind Zabrati (étudiante B). Textes de référence lus pour ce dossier : loi n° 09-08
+*Rédaction : Hind Zabrati. Textes de référence lus pour ce dossier : loi n° 09-08
 (Dahir n° 1-09-15 du 18 février 2009, B.O. n° 5714), décret n° 2-09-165 du 21 mai 2009, et
 délibération CNDP n° D-941-2025 du 28/11/2025 (modèle d'autorisation pour le suivi des patients).*
 
