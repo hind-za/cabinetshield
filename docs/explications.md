@@ -1,7 +1,7 @@
-# Textes d'explication des détections (tâche B1)
+# Textes d'explication des détections
 
-*Relecture : Hind Zabrati (étudiante B). Les textes vivent dans `commun/catalogue.py`, que seule
-l'étudiante A modifie : ce document propose les nouvelles versions, A les reporte dans le code.*
+*Relecture : Hind Zabrati. Les textes affichés vivent dans `commun/catalogue.py` ; ce document garde
+les règles de rédaction et le détail de la relecture.*
 
 ## Pour qui on écrit
 La lectrice type est **la secrétaire ou la médecin du cabinet**, seule devant l'écran, parfois
@@ -153,11 +153,3 @@ faire »). Seuls les champs modifiés sont donnés.
 ## Textes validés sans changement
 1000001, 1000011, 1000013, 1000014, 1000017, 1000018, 1000019, 1000020, 9000001, 9000002,
 9000004, 9000008, 9000010, 9000011, 9000014, 9000016, 9000018.
-
-## Points pour l'étudiante A
-- Le titre de 1000011 est long (« Un appareil contacte le partage de fichiers de nombreux
-  appareils ») : proposition plus courte pour l'interface : « Recherche de partages de fichiers
-  sur de nombreux appareils ».
-- Uniformiser « déconnectez-le du réseau » et « débranchez l'appareil du réseau » avec la
-  formule de la règle 4 ci-dessus.
-- Après report dans le code : régénérer `docs/couverture.md` (`scripts/generer-couverture.py`).

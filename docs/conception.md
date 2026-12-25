@@ -1,7 +1,7 @@
-# CabinetShield : parties techniques du rapport
+# CabinetShield : conception technique
 
-*Rédaction : ARRACH Imane (étudiante A, capteur et backend). Les parties interface, CNDP et
-banc d'essai sont rédigées par l'étudiante B. Tous les chiffres ci-dessous sont mesurés sur la
+*Rédaction : Imane Arrach (capteur et backend). Interface, conformité et banc d'essai : Hind
+Zabrati, voir `docs/interface.md`, `docs/cndp/` et `docs/banc-essai.md`. Tous les chiffres ci-dessous sont mesurés sur la
 VM du projet le 16/12/2026 ; les commandes pour les reproduire sont indiquées.*
 
 ---
@@ -279,11 +279,11 @@ Le prestataire peut retrouver le vrai fichier sur la machine, avec root :
 ## 9. Validation
 
 ### Tests automatiques
-**159 tests** (`python3 -m unittest discover -s tests`) : les 133 tests du socle, réussis sur
-la VM installée, 13 tests de l'export SIEM (faux SIEM en UDP, TCP et TLS) et 13 tests de
-conformité loi 09-08 (références d'intégrité masquées, conservation du journal, droit d'accès) :
-API (authentification, pagination, validation, XSS), collecteur, corrélation, agent (dont
-inotify réel), journal d'audit (falsifications, concurrence, migration), règles Suricata
+**174 tests** (`python3 -m unittest discover -s tests`), dont 3 demandent Suricata et sont sautés
+s'il est absent. Ils couvrent l'export SIEM (faux SIEM en UDP, TCP et TLS), la conformité loi 09-08
+(références masquées, conservation du journal, droit d'accès), l'interface, l'installeur,
+l'API (authentification, pagination, validation, XSS), le collecteur, la corrélation, l'agent (dont
+inotify réel), le journal d'audit (falsifications, concurrence, migration) et les règles Suricata
 (13 captures rejouées). Les tests forcent le mode « sans clé » du journal : ils ne dépendent pas
 de la machine sur laquelle ils tournent.
 
@@ -342,6 +342,6 @@ de capture. `--demo` crée un dossier médical fictif avec trois fichiers appât
 | Trafic chiffré (HTTPS, SMB3 chiffré) | contenu invisible ; seuls les ports, volumes et destinations sont analysés | corréler avec l'agent (déjà fait pour SSH) |
 | Attaquant root sur l'appliance | peut arrêter les services et réécrire le journal | arrêt détecté (9000017) ; envoyer les ancres hors de la machine |
 | Débit d'un vrai cabinet non mesuré | pas de port miroir sur la VM | mesure sur site, réglage des tampons Suricata |
-| Seuils de l'agent (20 fichiers / 60 s, entropie 7,2) | réglés sur des simulations | à confronter au banc d'essai |
+| Seuils de l'agent (20 fichiers / 60 s, entropie 7,2) | réglés sur des simulations | à vérifier dans un vrai cabinet |
 | Un seul poste surveillé par l'agent | les autres postes ne sont vus que par le réseau | déployer l'agent sur chaque poste Linux, même base |
 | Pas de rôles (lecture / administration) ni de TLS | un seul jeton, accès par tunnel SSH | prévus si le temps le permet |

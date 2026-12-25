@@ -1,4 +1,4 @@
--- CabinetShield : schéma SQLite, version 2 (voir docs/contrat-s5.md)
+-- CabinetShield : schéma SQLite, version 2 (voir docs/api-v2.md)
 -- Dates en UTC, format ISO 8601 (ex. 2026-10-26T12:39:49Z)
 -- Une base en version 1 est migrée automatiquement par commun/base.py AVANT ce script.
 PRAGMA journal_mode = WAL;

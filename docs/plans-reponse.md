@@ -1,8 +1,8 @@
-# Plans de réponse : les 15 premières minutes (tâche B2)
+# Plans de réponse : les 15 premières minutes
 
-*Rédaction : Hind Zabrati (étudiante B). Un plan par scénario de `commun/catalogue.py`
+*Rédaction : Hind Zabrati. Un plan par scénario de `commun/catalogue.py`
 (`reconnaissance`, `acces_distant`, `ransomware`, `exfiltration`) : l'interface affiche le plan
-du scénario de l'incident ouvert (tâche B8). Garder ces clés de section.*
+du scénario de l'incident ouvert. Garder ces clés de section.*
 
 ## Principes communs aux quatre plans
 - **Écrit pour le personnel du cabinet**, pas pour un informaticien : chaque étape se fait sans
@@ -127,7 +127,7 @@ appareils (la page « Appareils » montre ceux qui ont une alerte ouverte).
 
 ---
 
-## Pour l'interface (tâche B8)
+## Pour l'interface
 Pour chaque scénario : un titre, le tableau « minute / action / qui », la liste « à ne pas
 faire », le paragraphe « ensuite ». Afficher en tête les deux premières actions en gros
 caractères, et le bouton « imprimer le plan ». Les textes sont copiés dans

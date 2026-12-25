@@ -1,6 +1,6 @@
 # Journal d'audit inviolable (`commun/journal.py`)
 
-Question de la soutenance : « si un employé passe une alerte en *traitée* pour cacher quelque
+La question à laquelle il répond : « si un employé passe une alerte en *traitée* pour cacher quelque
 chose, puis efface la ligne du journal, comment le voyez-vous ? »
 
 ## Trois protections, chacune contre un attaquant différent

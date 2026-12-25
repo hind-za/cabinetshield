@@ -4,9 +4,9 @@
     python3 scripts/generer-plans.py            # écrit le fichier
     python3 scripts/generer-plans.py --verifier # code 1 si le fichier n'est plus à jour
 
-L'interface affiche ce fichier dans l'incident ouvert (tâche B8). tests/test_web.py vérifie
+L'interface affiche ce fichier dans l'incident ouvert. tests/test_web.py vérifie
 qu'il correspond au document : corriger un plan se fait dans docs/plans-reponse.md seulement.
-Auteur : Hind Zabrati (étudiante B).
+Auteur : Hind Zabrati.
 """
 import json
 import re

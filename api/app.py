@@ -1,4 +1,4 @@
-"""API REST CabinetShield, version 2 (voir docs/api.md et docs/contrat-s5.md).
+"""API REST CabinetShield, version 2 (voir docs/api.md et docs/api-v2.md).
 
 Sécurité :
 - jeton obligatoire (Authorization: Bearer ...) sur tout sauf /api/health, comparé en temps constant ;
@@ -126,7 +126,7 @@ def etat_capteur(dernier_cycle, erreurs, derniere_erreur_le, delai):
     """actif | erreur | indisponible.
 
     « erreur » ne dure que 5 minutes après la dernière erreur : avant la version 2, une seule
-    ligne illisible laissait le capteur en erreur pour toujours (point ouvert de la S4).
+    ligne illisible laissait le capteur en erreur pour toujours.
     Sans date d'erreur (base de version 1), on garde l'ancien comportement.
     """
     if not dernier_cycle or _age(dernier_cycle) > timedelta(seconds=delai):

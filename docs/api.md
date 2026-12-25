@@ -1,8 +1,8 @@
 # API REST CabinetShield, version 2
 
-Version 2 (semaine 5) : les routes ci-dessous gardent tous leurs champs de la version 1 et en
+Version 2 : les routes ci-dessous gardent tous leurs champs de la version 1 et en
 gagnent de nouveaux ; les nouvelles routes (incidents, appareils, couverture, journal) et les
-nouveaux champs sont décrits avec des exemples dans **`docs/contrat-s5.md`**.
+nouveaux champs sont décrits avec des exemples dans **`docs/api-v2.md`**.
 
 - Préfixe `/api`, réponses en JSON UTF-8, dates UTC ISO 8601.
 - Authentification : en-tête `Authorization: Bearer <jeton>` sur tout sauf `/api/health`.
